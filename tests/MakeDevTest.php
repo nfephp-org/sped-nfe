@@ -1194,4 +1194,66 @@ class MakeDevTest extends TestCase
         $std->vPag = 50.00;
         $this->make->tagdetPag($std);
     }
+
+    // =========================================================================
+    // IBSCBS do item: gTribSN antes de gEstornoCred (TTribNFe do PL_010h)
+    // =========================================================================
+
+    public static function classesMake(): array
+    {
+        return [
+            'Make' => [\NFePHP\NFe\Make::class],
+            'MakeDev' => [MakeDev::class],
+        ];
+    }
+
+    /**
+     * @dataProvider classesMake
+     */
+    public function testRenderOrdemGTribSNAntesDeGEstornoCred(string $classe)
+    {
+        $this->make = new $classe('PL_010h');
+        $this->buildMinimalNFe55();
+
+        $std = new \stdClass();
+        $std->item = 1;
+        $std->CST = '000';
+        $std->cClassTrib = '000001';
+        $std->vBC = 100.00;
+        $std->gIBSUF_pIBSUF = 0.1000;
+        $std->gIBSUF_vIBSUF = 0.10;
+        $std->gIBSMun_pIBSMun = 0;
+        $std->gIBSMun_vIBSMun = 0;
+        $std->gCBS_pCBS = 0.9000;
+        $std->gCBS_vCBS = 0.90;
+        $this->make->tagIBSCBS($std);
+
+        $std = new \stdClass();
+        $std->item = 1;
+        $std->pIBSSN = 0.1000;
+        $std->vIBSSN = 0.10;
+        $std->pCBSSN = 0.9000;
+        $std->vCBSSN = 0.90;
+        $this->make->taggTribSN($std);
+
+        $std = new \stdClass();
+        $std->item = 1;
+        $std->vIBSEstCred = 1.00;
+        $std->vCBSEstCred = 2.00;
+        $this->make->taggEstornoCred($std);
+
+        $dom = new \DOMDocument();
+        $dom->loadXML($this->make->render());
+        $filhos = [];
+        $ibscbs = $dom->getElementsByTagName('det')->item(0)->getElementsByTagName('IBSCBS')->item(0);
+        foreach ($ibscbs->childNodes as $no) {
+            $filhos[] = $no->nodeName;
+        }
+
+        $this->assertLessThan(
+            array_search('gEstornoCred', $filhos, true),
+            array_search('gTribSN', $filhos, true),
+            'TTribNFe (PL_010h) exige gTribSN antes de gEstornoCred: ' . implode(', ', $filhos)
+        );
+    }
 }
