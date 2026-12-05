@@ -1245,7 +1245,8 @@ class MakeDevTest extends TestCase
         $dom = new \DOMDocument();
         $dom->loadXML($this->make->render());
         $filhos = [];
-        foreach ($dom->getElementsByTagName('det')->item(0)->getElementsByTagName('IBSCBS')->item(0)->childNodes as $no) {
+        $ibscbs = $dom->getElementsByTagName('det')->item(0)->getElementsByTagName('IBSCBS')->item(0);
+        foreach ($ibscbs->childNodes as $no) {
             $filhos[] = $no->nodeName;
         }
 
