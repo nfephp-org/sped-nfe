@@ -823,13 +823,13 @@ final class Make
                         //não existe gIBSCBS, nem gIBSCBSMono, nem gTransfCred entao add gAjusteCompet
                         $this->addTag($ibscbs, $this->aGAjusteCompet[$item], 'Falta a tag IBSCBS!');
                     }
+                    //PL_010h: gTribSN vem antes de gEstornoCred na sequência do TTribNFe
+                    if (!empty($this->aGTribSN[$item])) {
+                        $this->addTag($ibscbs, $this->aGTribSN[$item], 'Falta a tag IBSCBS!');
+                    }
                     //gEstornoCred
                     if (!empty($this->aGEstornoCred[$item])) {
                         $this->addTag($ibscbs, $this->aGEstornoCred[$item], 'Falta a tag IBSCBS!');
-                    }
-                    //PL_010h
-                    if (!empty($this->aGTribSN[$item])) {
-                        $this->addTag($ibscbs, $this->aGTribSN[$item], 'Falta a tag IBSCBS!');
                     }
                     //gCredPresOper
                     if (!empty($this->aGCredPresOper[$item])) {
