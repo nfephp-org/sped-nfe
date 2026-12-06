@@ -16,17 +16,21 @@ use stdClass;
 trait TraitEventsRTC
 {
     /**
-     * Evento: Evento de Vinculação da Transação de Pagamento no DF-e
+     * Evento: Evento de Vinculação da Transação de Pagamento no DF-e (NT 2026.006)
      * Este Evento deverá ser gerado pelo emitente do DF-e sempre que se desejar vincular uma ou mais transações
      * financeiras a um documento fiscal previamente autorizado. Obs.: É possível que a transação financeira vinculada
      * esteja em situação iniciada, ainda pendente de pagamento e/ou liquidação (ex. boleto emitido
-     * ou QR code Pix gerado)
+     * ou QR code Pix gerado). Múltiplas vinculações usam nSeqEvento distintos (XSD e110300: 1 gPgto por evento).
      * Modelo: NF-e modelo 55/65, Autor: Emitente da NFe/NFCe, Código do Tipo de Evento:110300
+     * descEvento: "Vinculação Pagamento"
      * $std = (object) [
      *     'chNFe' => '12345678901234567890123456789012345678901234', //OBRIGATÓRIO
-     *     'nProt' => '135260832643924' numero do protocolo de autorização
-     *     'idTransacao' => 'ACBS222000', OBRIGATÓRIO de 2 a 35 caracteres
-     *     'toMeioPgto' => '15' Lista do informe técnico  IT2026.001_
+     *     'nProt' => '135260832643924', // protocolo de autorização
+     *     'nSeqEvento' => 1, // opcional, default 1
+     *     'idTransacao' => 'ACBS222000', // OBRIGATÓRIO atributo, 2 a 35 caracteres
+     *     'tpMeioPgto' => '15', // OBRIGATÓRIO — IT DFe 2026.001 (2 dígitos)
+     *     'cnpjRecebedor' => '05730928000145', // ou CNPJReceb
+     *     'cnpjBasePSP' => '00000000', // ou CNPJBasePSP (CNPJ base 8 dígitos)
      * ]
      */
     public function sefazVinculoPagamento(stdClass $std, ?string $verAplic = null): string
@@ -34,14 +38,17 @@ trait TraitEventsRTC
         $this->checkModel($std, [55, 65]);
         $verAplic = $this->resolveVerAplic($verAplic);
         $tpEvento = '110300';
+        $cnpjReceb = $std->CNPJReceb ?? $std->cnpjRecebedor ?? '';
+        $cnpjBasePsp = $std->CNPJBasePSP ?? $std->cnpjBasePSP ?? '';
+        $idTransacao = htmlspecialchars((string) $std->idTransacao, ENT_XML1 | ENT_QUOTES, 'UTF-8');
         $tagAdic = "<cOrgaoAutor>{$this->cUF}</cOrgaoAutor>"
             . "<tpAutor>1</tpAutor>"  //1=Empresa Emitente
             . "<verAplic>{$verAplic}</verAplic>"
             . "<nProt>{$std->nProt}</nProt>"
-            . '<gPgto idTransacao="' . $std->idTransacao . '">'
+            . '<gPgto idTransacao="' . $idTransacao . '">'
             . "<tpMeioPgto>{$std->tpMeioPgto}</tpMeioPgto>"
-            . "<CNPJReceb>{$std->cnpjRecebedor}</CNPJReceb>"
-            . "<CNPJBasePSP>{$std->cnpjBasePSP}</CNPJBasePSP>"
+            . "<CNPJReceb>{$cnpjReceb}</CNPJReceb>"
+            . "<CNPJBasePSP>{$cnpjBasePsp}</CNPJBasePSP>"
             . "</gPgto>";
 
         return $this->sefazEvento(
