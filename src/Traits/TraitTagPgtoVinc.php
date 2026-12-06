@@ -16,7 +16,9 @@ trait TraitTagPgtoVinc
 {
     /**
      * Grupo de informações da Vinculação com a Transação de Pagamento YC01 pai A01
-     * tag NFe/infNFe/gPgtoVinc (opcional)
+     * tag NFe/infNFe/gPgtoVinc/gPgto (opcional) — NT 2026.006
+     * nPag e idTransacao são atributos; tpMeioPgto, CNPJReceb e CNPJBasePSP são filhos.
+     * Não confundir com gPagAntecipado (NT 2025.002).
      * @param stdClass $std
      * @return DOMElement
      * @throws DOMException
