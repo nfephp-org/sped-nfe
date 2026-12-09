@@ -53,6 +53,7 @@ trait TraitTagDet
             'cBenef',
             'tpCredPresIBSZFM',
             'EXTIPI',
+            'nDPI',
             'CFOP',
             'uCom',
             'qCom',
@@ -211,6 +212,14 @@ trait TraitTagDet
             $std->EXTIPI,
             false,
             "$identificador Preencher de acordo com o código EX da TIPI"
+        );
+        //nDPI
+        $this->dom->addChild(
+            $prod,
+            "nDPI",
+            $std->nDPI,
+            false,
+            "$identificador Número do DPI - Demonstrativo de Produto Internado"
         );
         $this->dom->addChild(
             $prod,

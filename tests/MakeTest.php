@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace NFePHP\NFe\Tests;
 
-use NFePHP\NFe\MakeOld as Make;
+use NFePHP\NFe\Make;
 use PHPUnit\Framework\TestCase;
 
 class MakeTest extends TestCase
@@ -236,10 +236,12 @@ class MakeTest extends TestCase
     {
         $std = new \stdClass();
         $std->refNFe = '35150271780456000160550010000253101000253101';
-        $refNFe = $this->make->tagrefNFe($std);
+        $nfref = $this->make->tagrefNFe($std);
+        $this->assertEquals('NFref', $nfref->nodeName);
 
+        $refNFe = $nfref->getElementsByTagName('refNFe')->item(0);
+        $this->assertNotNull($refNFe);
         $this->assertEquals($std->refNFe, $refNFe->nodeValue);
-        $this->assertEquals('refNFe', $refNFe->nodeName);
     }
 
     public function test_tagrefNF(): void
@@ -251,7 +253,11 @@ class MakeTest extends TestCase
         $std->mod = '01';
         $std->serie = 3;
         $std->nNF = 587878;
-        $refNF = $this->make->tagrefNF($std);
+        $nfref = $this->make->tagrefNF($std);
+        $this->assertEquals('NFref', $nfref->nodeName);
+
+        $refNF = $nfref->getElementsByTagName('refNF')->item(0);
+        $this->assertNotNull($refNF);
 
         $this->assertEquals($std->cUF, $refNF->getElementsByTagName('cUF')->item(0)->nodeValue);
         $this->assertEquals($std->AAMM, $refNF->getElementsByTagName('AAMM')->item(0)->nodeValue);
@@ -259,8 +265,6 @@ class MakeTest extends TestCase
         $this->assertEquals($std->mod, $refNF->getElementsByTagName('mod')->item(0)->nodeValue);
         $this->assertEquals($std->serie, $refNF->getElementsByTagName('serie')->item(0)->nodeValue);
         $this->assertEquals($std->nNF, $refNF->getElementsByTagName('nNF')->item(0)->nodeValue);
-
-        $this->assertEquals('refNF', $refNF->nodeName);
     }
 
     public function test_tagrefNFP(): void
@@ -274,8 +278,11 @@ class MakeTest extends TestCase
         $std->serie = 0;
         $std->nNF = 5578;
 
-        $refNFP = $this->make->tagrefNFP($std);
-        $this->assertEquals('refNFP', $refNFP->nodeName);
+        $nfref = $this->make->tagrefNFP($std);
+        $this->assertEquals('NFref', $nfref->nodeName);
+
+        $refNFP = $nfref->getElementsByTagName('refNFP')->item(0);
+        $this->assertNotNull($refNFP);
 
         $this->assertEquals($std->cUF, $refNFP->getElementsByTagName('cUF')->item(0)->nodeValue);
         $this->assertEquals($std->AAMM, $refNFP->getElementsByTagName('AAMM')->item(0)->nodeValue);
@@ -288,7 +295,7 @@ class MakeTest extends TestCase
         //Com CPF
         unset($std->CNPJ);
         $std->CPF = '08456452009';
-        $refNFP = $this->make->tagrefNFP($std);
+        $refNFP = $this->make->tagrefNFP($std)->getElementsByTagName('refNFP')->item(0);
 
         $this->assertEquals($std->CPF, $refNFP->getElementsByTagName('CPF')->item(0)->nodeValue);
     }
@@ -298,8 +305,11 @@ class MakeTest extends TestCase
         $std = new \stdClass();
         $std->refCTe = '35150268252816000146570010000016161002008472';
 
-        $refCTe = $this->make->tagrefCTe($std);
-        $this->assertEquals('refCTe', $refCTe->nodeName);
+        $nfref = $this->make->tagrefCTe($std);
+        $this->assertEquals('NFref', $nfref->nodeName);
+
+        $refCTe = $nfref->getElementsByTagName('refCTe')->item(0);
+        $this->assertNotNull($refCTe);
         $this->assertEquals($std->refCTe, $refCTe->nodeValue);
     }
 
@@ -310,8 +320,11 @@ class MakeTest extends TestCase
         $std->nECF = 788;
         $std->nCOO = 114;
 
-        $refECF = $this->make->tagrefECF($std);
-        $this->assertEquals('refECF', $refECF->nodeName);
+        $nfref = $this->make->tagrefECF($std);
+        $this->assertEquals('NFref', $nfref->nodeName);
+
+        $refECF = $nfref->getElementsByTagName('refECF')->item(0);
+        $this->assertNotNull($refECF);
         $this->assertEquals($std->mod, $refECF->getElementsByTagName('mod')->item(0)->nodeValue);
         $this->assertEquals($std->nECF, $refECF->getElementsByTagName('nECF')->item(0)->nodeValue);
         $this->assertEquals($std->nCOO, $refECF->getElementsByTagName('nCOO')->item(0)->nodeValue);
@@ -439,7 +452,7 @@ class MakeTest extends TestCase
         $std->pCredPresumido = '4.0000';
         $std->vCredPresumido = '4.00';
 
-        $tag = $this->make->tagCreditoPresumidoProd($std);
+        $tag = $this->make->taggCred($std);
 
         $this->assertEquals('gCred', $tag->nodeName);
         $this->assertEquals($std->cCredPresumido, $tag->getElementsByTagName('cCredPresumido')->item(0)->nodeValue);
@@ -451,28 +464,30 @@ class MakeTest extends TestCase
     {
         $std = new \stdClass();
         $std->item = 1;
-        $std->xCampo = 'abc';
-        $std->xTexto = '123';
+        $std->obsCont_xCampo = 'abc';
+        $std->obsCont_xTexto = '123';
 
-        $tag = $this->make->tagprodObsCont($std);
+        $tag = $this->make->tagObsItem($std);
 
         $this->assertEquals('obsItem', $tag->nodeName);
-        $this->assertEquals($std->xCampo, $tag->getElementsByTagName('obsCont')->item(0)->getAttribute('xCampo'));
-        $this->assertEquals($std->xTexto, $tag->getElementsByTagName('xTexto')->item(0)->nodeValue);
+        $obsCont = $tag->getElementsByTagName('obsCont')->item(0);
+        $this->assertEquals($std->obsCont_xCampo, $obsCont->getAttribute('xCampo'));
+        $this->assertEquals($std->obsCont_xTexto, $obsCont->getElementsByTagName('xTexto')->item(0)->nodeValue);
     }
 
     public function test_tagprodObsFisco(): void
     {
         $std = new \stdClass();
         $std->item = 1;
-        $std->xCampo = 'abc';
-        $std->xTexto = '123';
+        $std->obsFisco_xCampo = 'abc';
+        $std->obsFisco_xTexto = '123';
 
-        $tag = $this->make->tagprodObsFisco($std);
+        $tag = $this->make->tagObsItem($std);
 
         $this->assertEquals('obsItem', $tag->nodeName);
-        $this->assertEquals($std->xCampo, $tag->getElementsByTagName('obsFisco')->item(0)->getAttribute('xCampo'));
-        $this->assertEquals($std->xTexto, $tag->getElementsByTagName('xTexto')->item(0)->nodeValue);
+        $obsFisco = $tag->getElementsByTagName('obsFisco')->item(0);
+        $this->assertEquals($std->obsFisco_xCampo, $obsFisco->getAttribute('xCampo'));
+        $this->assertEquals($std->obsFisco_xTexto, $obsFisco->getElementsByTagName('xTexto')->item(0)->nodeValue);
     }
 
     public function test_tagveicProd(): void
@@ -891,11 +906,13 @@ class MakeTest extends TestCase
         $this->validarCriacaoTag($std);
     }
 
-    private function validarCriacaoTag(\stdClass $icms, string $tagName = 'ICMS'): void
+    private function validarCriacaoTag(\stdClass $icms): void
     {
         $attributos = get_object_vars($icms);
         $tag = $this->make->tagICMS($icms);
-        $this->assertEquals($tagName, $tag->nodeName);
+        //CST 41 e 50 são gerados no grupo ICMS40
+        $grupo = in_array($icms->CST, ['41', '50']) ? '40' : $icms->CST;
+        $this->assertEquals('ICMS' . $grupo, $tag->nodeName);
         unset($attributos['item']);
         foreach ($attributos as $attributo => $valor) {
             $element = $tag->getElementsByTagName($attributo)->item(0);
@@ -974,16 +991,18 @@ class MakeTest extends TestCase
         $std = new \stdClass();
         $std->item = 1;
         $std->nDraw = 123;
-        $this->make->tagdetExport($std);
-
-        $std = new \stdClass();
-        $std->item = 1;
         $std->nRE = 123;
         $std->chNFe = '12345678901234567890123456789012345678901234';
         $std->qExport = 45.1;
 
-        $element = $this->make->tagdetExportInd($std);
-        $this->validarCriacaoTag2($std, $element, 'exportInd');
+        $detExport = $this->make->tagdetExport($std);
+        $this->assertEquals('123', $detExport->getElementsByTagName('nDraw')->item(0)->nodeValue);
+
+        $exportInd = $detExport->getElementsByTagName('exportInd')->item(0);
+        $this->assertNotNull($exportInd);
+        $this->assertEquals('123', $exportInd->getElementsByTagName('nRE')->item(0)->nodeValue);
+        $this->assertEquals($std->chNFe, $exportInd->getElementsByTagName('chNFe')->item(0)->nodeValue);
+        $this->assertEquals('45.1000', $exportInd->getElementsByTagName('qExport')->item(0)->nodeValue);
     }
 
     public function test_tagRastro(): void
@@ -1009,7 +1028,7 @@ class MakeTest extends TestCase
         $std->pFCPUFDest = 1;
         $std->pICMSUFDest = 1;
         $std->pICMSInter = 1;
-        $std->pICMSInterPart = 1;
+        $std->pICMSInterPart = 100;
         $std->vFCPUFDest = 1;
         $std->vICMSUFDest = 1;
         $std->vICMSUFRemet = 1;
@@ -1034,7 +1053,9 @@ class MakeTest extends TestCase
     public function test_tagISSQN(): void
     {
         $this->make->tagide(new \stdClass());
-        $this->make->tagemit(new \stdClass());
+        $emit = new \stdClass();
+        $emit->CRT = 3;
+        $this->make->tagemit($emit);
 
         $std = new \stdClass();
         $std->item = 1;
@@ -1089,6 +1110,11 @@ class MakeTest extends TestCase
         $std->CSRT = '456';
         $std->idCSRT = '123';
 
+        $infNFe = new \stdClass();
+        $infNFe->Id = '35170358716523000119550010000000301000000300';
+        $infNFe->versao = '4.00';
+        $this->make->taginfNFe($infNFe);
+
         $element = $this->make->taginfRespTec($std);
         $this->validarCriacaoTag2($std, $element, 'infRespTec', ['CSRT']);
     }
@@ -1096,9 +1122,11 @@ class MakeTest extends TestCase
     public function test_tagagropecuario_defencivo(): void
     {
         $std = new \stdClass();
-        $std->nReceituario = '1234567890ABCDEFGHIJ'; //Obrigatório se houver defencivo 1-20 caracteres, opcional caso contrario
+        //Obrigatório se houver defencivo 1-20 caracteres, opcional caso contrario
+        $std->nReceituario = '1234567890ABCDEFGHIJ';
         $std->CPFRespTec = '12345678901'; //Obrigatório se houver defencivo 11 digitos, opcional caso contrario
-        //$std->tpGuia = '1'; //Obrigatório se houver guia 1-GTA, 2-TTA, 3-DTA, 4-ATV, 5-PTV, 6-GVT, 7-GF, opcional caso contrario
+        //Obrigatório se houver guia 1-GTA, 2-TTA, 3-DTA, 4-ATV, 5-PTV, 6-GVT, 7-GF, opcional caso contrario
+        //$std->tpGuia = '1';
         //$std->UFGuia = 'MG'; //opcional
         //$std->serieGuia = 'A12345678'; //opcional 9 caracteres
         //$std->nGuia = '123456789'; //Obrigatório se houver guia 9 digitos, opcional caso contrario
@@ -1110,9 +1138,11 @@ class MakeTest extends TestCase
     public function test_tagagropecuario_guia(): void
     {
         $std = new \stdClass();
-        //$std->nReceituario = '1234567890ABCDEFGHIJ'; //Obrigatório se houver defencivo 1-20 caracteres, opcional caso contrario
+        //Obrigatório se houver defencivo 1-20 caracteres, opcional caso contrario
+        //$std->nReceituario = '1234567890ABCDEFGHIJ';
         //$std->CPFRespTec = '12345678901'; //Obrigatório se houver defencivo 11 digitos, opcional caso contrario
-        $std->tpGuia = '1'; //Obrigatório se houver guia 1-GTA, 2-TTA, 3-DTA, 4-ATV, 5-PTV, 6-GVT, 7-GF, opcional caso contrario
+        //Obrigatório se houver guia 1-GTA, 2-TTA, 3-DTA, 4-ATV, 5-PTV, 6-GVT, 7-GF, opcional caso contrario
+        $std->tpGuia = '1';
         $std->UFGuia = 'MG'; //opcional
         $std->serieGuia = 'A12345678'; //opcional 9 caracteres
         $std->nGuia = '123456789'; //Obrigatório se houver guia 9 digitos, opcional caso contrario
@@ -1145,31 +1175,32 @@ class MakeTest extends TestCase
 
     public function test_tagICMSPart(): void
     {
-        $std = new \stdClass();
-        $std->item = 1;
-        $std->orig = 0;
-        $std->CST = '90';
-        $std->modBC = 1;
-        $std->vBC = 200;
-        $std->pRedBC = 5;
-        $std->pICMS = 10;
-        $std->vICMS = 20;
-        $std->modBCST = 4;
-        $std->pMVAST = 30;
-        $std->pRedBCST = 0;
-        $std->vBCST = 60;
-        $std->pICMSST = 1;
-        $std->vICMSST = 1;
-        $std->vBCFCPST = 1;
-        $std->pFCPST = 1;
-        $std->vFCPST = 1;
-        $std->pBCOp = 1;
-        $std->UFST = 'EX';
+        $std = (object) [
+            'item' => 1,
+            'orig' => 0,
+            'CST' => '90',
+            'modBC' => 1,
+            'vBC' => 200,
+            'pRedBC' => 5,
+            'pICMS' => 10,
+            'vICMS' => 20,
+            'modBCST' => 4,
+            'pMVAST' => 30,
+            'pRedBCST' => 0,
+            'vBCST' => 60,
+            'pICMSST' => 1,
+            'vICMSST' => 10,
+            'vBCFCPST' => 1,
+            'pFCPST' => 1,
+            'vFCPST' => 1,
+            'pBCOp' => 1,
+            'UFST' => 'EX',
+            'vICMSDeson' => 0,
+            'motDesICMS' => 9,
+            'indDeduzDeson' => 0
+        ];
         $tag = $this->make->tagICMSPart($std);
-        $tag2 = $tag->getElementsByTagName('ICMSPart')->item(0);
-        $this->assertEquals('ICMSPart', $tag2->nodeName);
-
-        $this->validarExistenciaCampos($std, $tag2);
+        $this->validarExistenciaCampos($std, $tag);
     }
 
     public function test_tagICMSST(): void
@@ -1193,16 +1224,17 @@ class MakeTest extends TestCase
         $std->vICMSEfet = 2;
 
         $tag = $this->make->tagICMSST($std);
-        $tag2 = $tag->getElementsByTagName('ICMSST')->item(0);
-        $this->assertEquals('ICMSST', $tag2->nodeName);
+        $this->assertEquals('ICMSST', $tag->nodeName);
 
-        $this->validarExistenciaCampos($std, $tag2);
+        $this->validarExistenciaCampos($std, $tag);
     }
 
     public function test_tagICMSSN_101(): void
     {
         $this->make->tagide(new \stdClass());
-        $this->make->tagemit(new \stdClass());
+        $emit = new \stdClass();
+        $emit->CRT = 1;
+        $this->make->tagemit($emit);
 
         $std = new \stdClass();
         $std->item = 1;
@@ -1211,9 +1243,7 @@ class MakeTest extends TestCase
         $std->pCredSN = 3;
         $std->vCredICMSSN = 4;
 
-        $tag = $this->make->tagICMSSN($std);
-        $tag2 = $tag->getElementsByTagName('ICMSSN101')->item(0);
-        $this->assertEquals('ICMS', $tag->nodeName);
+        $tag2 = $this->make->tagICMSSN($std);
         $this->assertEquals('ICMSSN101', $tag2->nodeName);
 
         $this->validarExistenciaCampos($std, $tag2);
@@ -1222,16 +1252,16 @@ class MakeTest extends TestCase
     public function test_tagICMSSN_102(): void
     {
         $this->make->tagide(new \stdClass());
-        $this->make->tagemit(new \stdClass());
+        $emit = new \stdClass();
+        $emit->CRT = 1;
+        $this->make->tagemit($emit);
 
         $std = new \stdClass();
         $std->item = 1;
         $std->orig = 0;
         $std->CSOSN = '102';
 
-        $tag = $this->make->tagICMSSN($std);
-        $tag2 = $tag->getElementsByTagName('ICMSSN102')->item(0);
-        $this->assertEquals('ICMS', $tag->nodeName);
+        $tag2 = $this->make->tagICMSSN($std);
         $this->assertEquals('ICMSSN102', $tag2->nodeName);
 
         $this->validarExistenciaCampos($std, $tag2);
@@ -1240,16 +1270,16 @@ class MakeTest extends TestCase
     public function test_tagICMSSN_103(): void
     {
         $this->make->tagide(new \stdClass());
-        $this->make->tagemit(new \stdClass());
+        $emit = new \stdClass();
+        $emit->CRT = 1;
+        $this->make->tagemit($emit);
 
         $std = new \stdClass();
         $std->item = 1;
         $std->orig = 0;
         $std->CSOSN = '103';
 
-        $tag = $this->make->tagICMSSN($std);
-        $tag2 = $tag->getElementsByTagName('ICMSSN102')->item(0);
-        $this->assertEquals('ICMS', $tag->nodeName);
+        $tag2 = $this->make->tagICMSSN($std);
         $this->assertEquals('ICMSSN102', $tag2->nodeName);
 
         $this->validarExistenciaCampos($std, $tag2);
@@ -1258,16 +1288,16 @@ class MakeTest extends TestCase
     public function test_tagICMSSN_300(): void
     {
         $this->make->tagide(new \stdClass());
-        $this->make->tagemit(new \stdClass());
+        $emit = new \stdClass();
+        $emit->CRT = 1;
+        $this->make->tagemit($emit);
 
         $std = new \stdClass();
         $std->item = 1;
         $std->orig = 0;
         $std->CSOSN = '300';
 
-        $tag = $this->make->tagICMSSN($std);
-        $tag2 = $tag->getElementsByTagName('ICMSSN102')->item(0);
-        $this->assertEquals('ICMS', $tag->nodeName);
+        $tag2 = $this->make->tagICMSSN($std);
         $this->assertEquals('ICMSSN102', $tag2->nodeName);
 
         $this->validarExistenciaCampos($std, $tag2);
@@ -1276,16 +1306,16 @@ class MakeTest extends TestCase
     public function test_tagICMSSN_400(): void
     {
         $this->make->tagide(new \stdClass());
-        $this->make->tagemit(new \stdClass());
+        $emit = new \stdClass();
+        $emit->CRT = 1;
+        $this->make->tagemit($emit);
 
         $std = new \stdClass();
         $std->item = 1;
         $std->orig = 0;
         $std->CSOSN = '400';
 
-        $tag = $this->make->tagICMSSN($std);
-        $tag2 = $tag->getElementsByTagName('ICMSSN102')->item(0);
-        $this->assertEquals('ICMS', $tag->nodeName);
+        $tag2 = $this->make->tagICMSSN($std);
         $this->assertEquals('ICMSSN102', $tag2->nodeName);
 
         $this->validarExistenciaCampos($std, $tag2);
@@ -1294,7 +1324,9 @@ class MakeTest extends TestCase
     public function test_tagICMSSN_201(): void
     {
         $this->make->tagide(new \stdClass());
-        $this->make->tagemit(new \stdClass());
+        $emit = new \stdClass();
+        $emit->CRT = 1;
+        $this->make->tagemit($emit);
 
         $std = new \stdClass();
         $std->item = 1;
@@ -1313,9 +1345,7 @@ class MakeTest extends TestCase
         $std->vCredICMSSN = 1;
 
 
-        $tag = $this->make->tagICMSSN($std);
-        $tag2 = $tag->getElementsByTagName('ICMSSN201')->item(0);
-        $this->assertEquals('ICMS', $tag->nodeName);
+        $tag2 = $this->make->tagICMSSN($std);
         $this->assertEquals('ICMSSN201', $tag2->nodeName);
 
         $this->validarExistenciaCampos($std, $tag2);
@@ -1324,7 +1354,9 @@ class MakeTest extends TestCase
     public function test_tagICMSSN_202(): void
     {
         $this->make->tagide(new \stdClass());
-        $this->make->tagemit(new \stdClass());
+        $emit = new \stdClass();
+        $emit->CRT = 1;
+        $this->make->tagemit($emit);
 
         $std = new \stdClass();
         $std->item = 1;
@@ -1340,9 +1372,7 @@ class MakeTest extends TestCase
         $std->pFCPST = 1;
         $std->vFCPST = 1;
 
-        $tag = $this->make->tagICMSSN($std);
-        $tag2 = $tag->getElementsByTagName('ICMSSN202')->item(0);
-        $this->assertEquals('ICMS', $tag->nodeName);
+        $tag2 = $this->make->tagICMSSN($std);
         $this->assertEquals('ICMSSN202', $tag2->nodeName);
 
         $this->validarExistenciaCampos($std, $tag2);
@@ -1351,7 +1381,9 @@ class MakeTest extends TestCase
     public function test_tagICMSSN_203(): void
     {
         $this->make->tagide(new \stdClass());
-        $this->make->tagemit(new \stdClass());
+        $emit = new \stdClass();
+        $emit->CRT = 1;
+        $this->make->tagemit($emit);
 
         $std = new \stdClass();
         $std->item = 1;
@@ -1367,9 +1399,7 @@ class MakeTest extends TestCase
         $std->pFCPST = 1;
         $std->vFCPST = 1;
 
-        $tag = $this->make->tagICMSSN($std);
-        $tag2 = $tag->getElementsByTagName('ICMSSN202')->item(0);
-        $this->assertEquals('ICMS', $tag->nodeName);
+        $tag2 = $this->make->tagICMSSN($std);
         $this->assertEquals('ICMSSN202', $tag2->nodeName);
 
         $this->validarExistenciaCampos($std, $tag2);
@@ -1378,7 +1408,9 @@ class MakeTest extends TestCase
     public function test_tagICMSSN_500(): void
     {
         $this->make->tagide(new \stdClass());
-        $this->make->tagemit(new \stdClass());
+        $emit = new \stdClass();
+        $emit->CRT = 1;
+        $this->make->tagemit($emit);
 
         $std = new \stdClass();
         $std->item = 1;
@@ -1397,9 +1429,7 @@ class MakeTest extends TestCase
         $std->vICMSEfet = 1;
 
 
-        $tag = $this->make->tagICMSSN($std);
-        $tag2 = $tag->getElementsByTagName('ICMSSN500')->item(0);
-        $this->assertEquals('ICMS', $tag->nodeName);
+        $tag2 = $this->make->tagICMSSN($std);
         $this->assertEquals('ICMSSN500', $tag2->nodeName);
 
         $this->validarExistenciaCampos($std, $tag2);
@@ -1408,7 +1438,9 @@ class MakeTest extends TestCase
     public function test_tagICMSSN_900(): void
     {
         $this->make->tagide(new \stdClass());
-        $this->make->tagemit(new \stdClass());
+        $emit = new \stdClass();
+        $emit->CRT = 1;
+        $this->make->tagemit($emit);
 
         $std = new \stdClass();
         $std->item = 1;
@@ -1432,9 +1464,7 @@ class MakeTest extends TestCase
         $std->vFCPST = 1;
 
 
-        $tag = $this->make->tagICMSSN($std);
-        $tag2 = $tag->getElementsByTagName('ICMSSN900')->item(0);
-        $this->assertEquals('ICMS', $tag->nodeName);
+        $tag2 = $this->make->tagICMSSN($std);
         $this->assertEquals('ICMSSN900', $tag2->nodeName);
 
         $this->validarExistenciaCampos($std, $tag2);
@@ -1467,10 +1497,8 @@ class MakeTest extends TestCase
         $std->pFCPST = 1;
         $std->vFCPST = 1;
 
-        $icmssn = $this->make->tagICMSSN($std);
-        $result = $icmssn->getElementsByTagName('ICMSSN900')->item(0);
+        $result = $this->make->tagICMSSN($std);
 
-        $this->assertEquals('ICMS', $icmssn->nodeName);
         $this->assertEquals('ICMSSN900', $result->nodeName);
         $this->assertNull($result->getElementsByTagName('orig')->item(0));
 
@@ -1544,13 +1572,11 @@ class MakeTest extends TestCase
         $std->pFCPST = 1;
         $std->vFCPST = 1;
 
-        $icmssn = $this->make->tagICMSSN($std);
-        $result = $icmssn->getElementsByTagName('ICMSSN500')->item(0);
+        $result = $this->make->tagICMSSN($std);
 
-        $this->assertEquals('ICMS', $icmssn->nodeName);
         $this->assertEquals('ICMSSN500', $result->nodeName);
         $this->assertContains(
-            'Preenchimento Obrigatório! [orig] [item 1] Origem da mercadoria',
+            'Preenchimento Obrigatório! [orig] N10c ICMSSN Item: 1 - Origem da mercadoria',
             $this->make->getErrors()
         );
     }
@@ -1614,9 +1640,8 @@ class MakeTest extends TestCase
         $std->vUnTrib = 100.00;
         $std->indTot = 1;
         $this->make->tagprod($std);
-
         $this->assertContains(
-            'Preenchimento Obrigatório! [NCM] I01 <prod> - [item 1] Código NCM com 8 dígitos ou 2 dígitos (gênero)',
+            'Preenchimento Obrigatório! [NCM] I01 prod - Item: 1 Código NCM com 8 dígitos ou 2 dígitos (gênero)',
             $this->make->getErrors()
         );
     }
@@ -1648,9 +1673,9 @@ class MakeTest extends TestCase
         $std->vUnTrib = 100.00;
         $std->indTot = 1;
         $this->make->tagprod($std);
-
+        $erros = $this->make->getErrors();
         $this->assertContains(
-            'Preenchimento Obrigatório! [NCM] I01 <prod> - [item 1] Código NCM com 8 dígitos ou 2 dígitos (gênero)',
+            'Preenchimento Obrigatório! [NCM] I01 prod - Item: 1 Código NCM com 8 dígitos ou 2 dígitos (gênero)',
             $this->make->getErrors()
         );
     }

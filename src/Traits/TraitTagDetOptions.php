@@ -16,6 +16,9 @@ use DOMException;
  * @property array $aArma
  * @property array $aComb
  * @property array $aDFeReferenciado
+ * @property array $aDetgRefNFe
+ * @property array $aIdentProd
+ * @property array $aCIdentProd
  * @property array $errors
  * @method equilizeParameters($std, $possible)
  * @method conditionalNumberFormatting($value, $decimal = 2)
@@ -426,6 +429,7 @@ trait TraitTagDetOptions
             'item',
             'chaveAcesso',
             'nItem',
+            'indRefPerda'
         ];
         $std = $this->equilizeParameters($std, $possible);
         $identificador = "VC01 DFeReferenciado Item: $std->item -";
@@ -445,7 +449,84 @@ trait TraitTagDetOptions
             "$identificador Número do item do documento referenciado. Corresponde ao atributo nItem "
                 . "do elemento det do documento original."
         );
-        $this->aDFeReferenciado[$std->item] = $dfe;
+        $this->dom->addChild(
+            $dfe,
+            "indRefPerda",
+            $std->indRefPerda,
+            false,
+            "$identificador Indicador do tributo a ser estornado do DF-e referenciado. (indRefPerda)"
+        );
+        $this->aDFeReferenciado[$std->item][] = $dfe;
         return $dfe;
+    }
+
+    /**
+     * Grupo de notas de antecipação de pagamento
+     * tag NFe/infNFe/det[item]/gPagAntecipado (opcional)
+     * @param stdClass $std
+     * @return DOMElement
+     * @throws DOMException
+     */
+    public function tagDetgPagAntecipado(stdClass $std): DOMElement
+    {
+        $possible = [
+            'item',
+            'refNFe',
+        ];
+        $std = $this->equilizeParameters($std, $possible);
+        $identificador = "VD02 gPagAntecipado/gRefNFe Item: $std->item -";
+        $gRefNFe = $this->dom->createElement("gRefNFe");
+        $this->dom->addChild(
+            $gRefNFe,
+            "refNFe",
+            $std->refNFe,
+            true,
+            "$identificador Chave de acesso da NF-e de antecipação de pagamento (refNFe)"
+        );
+        $this->aDetgRefNFe[$std->item][] = $gRefNFe;
+        return $gRefNFe;
+    }
+
+    /**
+     * Identificação do Produto LC01 pai I90
+     * tag NFe/infNFe/det[item]/prod/identProd
+     * @param stdClass $std
+     * @return DOMElement
+     * @throws DOMException
+     */
+    public function tagIdentProd(stdClass $std): DOMElement
+    {
+        $possible = [
+            'item',
+            'tpIdentProd',
+            'cIdentProd',
+            'indAutomotor',
+        ];
+        $std = $this->equilizeParameters($std, $possible);
+        $identificador = "LC01 identProd $std->item -";
+        $idp = $this->dom->createElement("identProd");
+        $this->dom->addChild(
+            $idp,
+            "tpIdentProd",
+            $std->tpIdentProd,
+            false,
+            "$identificador Tipo da Identificação do Produto"
+        );
+        $this->dom->addChild(
+            $idp,
+            "cIdentProd",
+            $std->cIdentProd,
+            false,
+            "$identificador Código de Identificação do Produto"
+        );
+        $this->dom->addChild(
+            $idp,
+            "indAutomotor",
+            $std->indAutomotor,
+            false,
+            "$identificador Identificador de Veículo Automotor"
+        );
+        $this->aIdentProd[$std->item] = $idp;
+        return $idp;
     }
 }
