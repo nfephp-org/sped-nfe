@@ -13,6 +13,8 @@ use NFePHP\Common\Strings;
  * @property int $mod
  * @property int $tpAmb
  * @property DOMElement $dest
+ * @property DOMElement $enderDest
+ * @property DOMElement $destIdeAdicional
  * @method equilizeParameters($std, $possible)
  */
 trait TraitTagDest
@@ -32,7 +34,8 @@ trait TraitTagDest
             'email',
             'CNPJ',
             'CPF',
-            'idEstrangeiro'
+            'idEstrangeiro',
+            'cCIBObra'
         ];
         $std = $this->equilizeParameters($std, $possible);
         $identificador = 'E01 dest -';
@@ -125,6 +128,14 @@ trait TraitTagDest
             $std->email,
             false,
             $identificador . "Email do destinatário"
+        );
+        $this->dom->addChild(
+            $this->dest,
+            "cCIBObra",
+            $std->cCIBObra,
+            false,
+            $identificador . "Código do CIB-Obras -Cadastro Imobiliário Brasileiro para Obras (Sinter), "
+               . "ou número do CNO - Cadastro Nacional de Obras"
         );
         return $this->dest;
     }
@@ -241,5 +252,39 @@ trait TraitTagDest
             $this->dest->insertBefore($this->enderDest, $node);
         }
         return $this->enderDest;
+    }
+
+    /**
+     * Grupo de informações de Identificação Adicional
+     * tag NFe/infNFe/dest/gIdentificacaoAdicional E21 pai E01
+     */
+    public function tagDestgIdentificacaoAdicional(stdClass $std): DOMElement
+    {
+        $possible = [
+            'CPFAdicional',
+            'CNPJAdicional',
+        ];
+        $std = $this->equilizeParameters($std, $possible);
+        $identificador = 'E21 gIdentificacaoAdicional -';
+        $ide = $this->dom->createElement("gIdentificacaoAdicional");
+        if (!empty($std->CPFAdicional)) {
+            $this->dom->addChild(
+                $ide,
+                "CPFAdicional",
+                Strings::onlyNumbers($std->CPFAdicional),
+                true,
+                "$identificador CPF do emitente"
+            );
+        } else {
+            $this->dom->addChild(
+                $ide,
+                "CNPJAdicional",
+                $std->CNPJAdicional,
+                true,
+                "$identificador CNPJ do emitente"
+            );
+        }
+        $this->destIdeAdicional = $ide;
+        return $ide;
     }
 }

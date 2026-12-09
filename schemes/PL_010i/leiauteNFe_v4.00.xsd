@@ -241,8 +241,8 @@ Campo preenchido somente quando "indPres = 5 (Operação presencial, fora do est
 									</xs:element>
 									<xs:element name="indIntermed" minOccurs="0">
 										<xs:annotation>
-											<xs:documentation>Indicador de intermediador/marketplace 
-											0=Operação sem intermediador (em site ou plataforma própria) 
+											<xs:documentation>Indicador de intermediador/marketplace
+											0=Operação sem intermediador (em site ou plataforma própria)
 											1=Operação em site ou plataforma de terceiros (intermediadores/marketplace)</xs:documentation>
 										</xs:annotation>
 										<xs:simpleType>
@@ -454,7 +454,7 @@ para tpEmis diferente de 1</xs:documentation>
 														<xs:sequence>
 															<xs:element name="mod">
 																<xs:annotation>
-																	<xs:documentation>Código do modelo do Documento Fiscal 
+																	<xs:documentation>Código do modelo do Documento Fiscal
 Preencher com &quot;2B&quot;, quando se tratar de Cupom Fiscal emitido por máquina registradora (não ECF), com &quot;2C&quot;, quando se tratar de Cupom Fiscal PDV, ou &quot;2D&quot;, quando se tratar de Cupom Fiscal (emitido por ECF)</xs:documentation>
 																</xs:annotation>
 																<xs:simpleType>
@@ -600,7 +600,7 @@ Preencher com &quot;2B&quot;, quando se tratar de Cupom Fiscal emitido por máqu
 									</xs:sequence>
 									<xs:element name="CRT">
 										<xs:annotation>
-											<xs:documentation>Código de Regime Tributário. 
+											<xs:documentation>Código de Regime Tributário.
 Este campo será obrigatoriamente preenchido com:
 1 – Simples Nacional;
 2 – Simples Nacional – excesso de sublimite de receita bruta;
@@ -645,6 +645,25 @@ Este campo será obrigatoriamente preenchido com:
 												<xs:pattern value="[0-9]{8,9}"/>
 											</xs:restriction>
 										</xs:simpleType>
+									</xs:element>
+									<xs:element name="gIdentificacaoAdicional" type="TIdentificacaoAdicional" minOccurs="0">
+										<xs:annotation>
+											<xs:documentation>Grupo de Identificação Adicional</xs:documentation>
+										</xs:annotation>
+									</xs:element>
+									<xs:element name="gContranotaPR" minOccurs="0">
+										<xs:annotation>
+											<xs:documentation>Grupo de informações de Contranota de Produtor Rural</xs:documentation>
+										</xs:annotation>
+										<xs:complexType>
+											<xs:sequence>
+												<xs:element name="cIndOpCN" type="TcIndOpCN">
+													<xs:annotation>
+														<xs:documentation>Código do tipo de operação da contranota de produtor rural </xs:documentation>
+													</xs:annotation>
+												</xs:element>
+											</xs:sequence>
+										</xs:complexType>
 									</xs:element>
 								</xs:sequence>
 							</xs:complexType>
@@ -850,6 +869,22 @@ de recepção da NF-e indicada pelo destinatário</xs:documentation>
 											</xs:restriction>
 										</xs:simpleType>
 									</xs:element>
+									<xs:element name="cCIBObra" minOccurs="0">
+										<xs:annotation>
+											<xs:documentation>Código do CIB-Obras -Cadastro Imobiliário Brasileiro para Obras (Sinter), ou número do CNO - Cadastro Nacional de Obras</xs:documentation>
+										</xs:annotation>
+										<xs:simpleType>
+											<xs:restriction base="TString">
+												<xs:whiteSpace value="preserve"/>
+												<xs:length value="12"/>
+											</xs:restriction>
+										</xs:simpleType>
+									</xs:element>
+									<xs:element name="gIdentificacaoAdicional" type="TIdentificacaoAdicional" minOccurs="0">
+										<xs:annotation>
+											<xs:documentation>Grupo de Identificação Adicional</xs:documentation>
+										</xs:annotation>
+									</xs:element>
 								</xs:sequence>
 							</xs:complexType>
 						</xs:element>
@@ -1041,6 +1076,18 @@ Formato ”CFOP9999”.</xs:documentation>
 														</xs:restriction>
 													</xs:simpleType>
 												</xs:element>
+												<xs:element name="nDPI" minOccurs="0">
+													<xs:annotation>
+														<xs:documentation>Número do DPI - Demonstrativo de Produto Internado</xs:documentation>
+													</xs:annotation>
+													<xs:simpleType>
+														<xs:restriction base="xs:string">
+															<xs:whiteSpace value="preserve"/>
+															<xs:pattern value="20[0-9]{13}"/>
+															<!-- AAAANNNNNNNNNND -->
+														</xs:restriction>
+													</xs:simpleType>
+												</xs:element>
 												<xs:element name="CFOP">
 													<xs:annotation>
 														<xs:documentation>Cfop</xs:documentation>
@@ -1169,12 +1216,18 @@ Formato ”CFOP9999”.</xs:documentation>
 												</xs:element>
 												<xs:element name="indBemMovelUsado" minOccurs="0">
 													<xs:annotation>
-														<xs:documentation>Indicador de fornecimento de bem móvel usado: 1-Bem Móvel Usado</xs:documentation>
+														<xs:documentation>Indicador de fornecimento de bem móvel usado:
+														1 - Aquisição ou revenda de Bem Móvel Usado: somente para aquisição ou fornecimento de bem móvel usado adquirido de pessoa física que não seja contribuinte ou que seja inscrita como MEI, nos termos do art. 171 da LC 214/25;
+														2 - Venda de Bens de Capital Usados: máquinas, veículos e equipamentos usados adquiridos, nos termos do art. 406 da LC 214/25;
+														3 - Revenda de Bens de Capital: máquinas, veículos e equipamentos usados adquiridos, nos termos do art. 407 da LC 214/25;
+														</xs:documentation>
 													</xs:annotation>
 													<xs:simpleType>
 														<xs:restriction base="xs:string">
 															<xs:whiteSpace value="preserve"/>
 															<xs:enumeration value="1"/>
+															<xs:enumeration value="2"/>
+															<xs:enumeration value="3"/>
 														</xs:restriction>
 													</xs:simpleType>
 												</xs:element>
@@ -1274,7 +1327,7 @@ Observação: informar somente quando o emitente for optante do Simples Nacional
 															</xs:element>
 															<xs:element name="tpIntermedio">
 																<xs:annotation>
-																	<xs:documentation>Forma de Importação quanto a intermediação 
+																	<xs:documentation>Forma de Importação quanto a intermediação
 																	1-por conta propria;2-por conta e ordem;3-encomenda</xs:documentation>
 																</xs:annotation>
 																<xs:simpleType>
@@ -1809,7 +1862,7 @@ N-NormalVIN</xs:documentation>
 																</xs:element>
 																<xs:element name="cCorDENATRAN">
 																	<xs:annotation>
-																		<xs:documentation>Código da Cor Segundo as regras de pré-cadastro do DENATRAN: 01-AMARELO;02-AZUL;03-BEGE;04-BRANCA;05-CINZA;06-DOURADA;07-GRENA 
+																		<xs:documentation>Código da Cor Segundo as regras de pré-cadastro do DENATRAN: 01-AMARELO;02-AZUL;03-BEGE;04-BRANCA;05-CINZA;06-DOURADA;07-GRENA
 08-LARANJA;09-MARROM;10-PRATA;11-PRETA;12-ROSA;13-ROXA;14-VERDE;15-VERMELHA;16-FANTASIA</xs:documentation>
 																	</xs:annotation>
 																	<xs:simpleType>
@@ -2150,6 +2203,67 @@ ambiente.</xs:documentation>
 															</xs:restriction>
 														</xs:simpleType>
 													</xs:element>
+													<xs:element name="identProd">
+														<xs:annotation>
+															<xs:documentation>Identificação do Produto</xs:documentation>
+														</xs:annotation>
+														<xs:complexType>
+															<xs:sequence>
+																<xs:element name="tpIdentProd" minOccurs="0">
+																	<xs:annotation>
+																		<xs:documentation>Tipo da Identificação do Produto:
+																		01=RENAVAM;
+																		02=TIE / PRPM (Embarcações);
+																		03=RAB (Aeronaves);
+																		04=IMEI (Celulares / Dispositivos móveis);
+																		05=Número de Série / NS (Máquinas, equipamentos, eletrônicos);
+																		90=Numeração ou sistema de rastreamento fornecido por fabricante, órgão público ou entidade reconhecida;
+																		91=Outra forma de comprovação;
+																		99=Sem controle de identificação;</xs:documentation>
+																	</xs:annotation>
+																	<xs:simpleType>
+																		<xs:restriction base="xs:string">
+																			<xs:whiteSpace value="preserve"/>
+																			<xs:enumeration value="01"/>
+																			<xs:enumeration value="02"/>
+																			<xs:enumeration value="03"/>
+																			<xs:enumeration value="04"/>
+																			<xs:enumeration value="05"/>
+																			<xs:enumeration value="90"/>
+																			<xs:enumeration value="91"/>
+																			<xs:enumeration value="99"/>
+																		</xs:restriction>
+																	</xs:simpleType>
+																</xs:element>
+																<xs:element name="cIdentProd" minOccurs="0">
+																	<xs:annotation>
+																		<xs:documentation>Código de Identificação do Produto</xs:documentation>
+																	</xs:annotation>
+																	<xs:simpleType>
+																		<xs:restriction base="TString">
+																			<xs:whiteSpace value="preserve"/>
+																			<xs:minLength value="2"/>
+																			<xs:maxLength value="50"/>
+																		</xs:restriction>
+																	</xs:simpleType>
+																</xs:element>
+																<xs:element name="indAutomotor" minOccurs="0">
+																	<xs:annotation>
+																		<xs:documentation>Identificador de Veículo Automotor:
+																		0=Não é veículo automotor;
+																		1=Veículo automotor;</xs:documentation>
+																	</xs:annotation>
+																	<xs:simpleType>
+																		<xs:restriction base="xs:string">
+																			<xs:whiteSpace value="preserve"/>
+																			<xs:enumeration value="0"/>
+																			<xs:enumeration value="1"/>
+																		</xs:restriction>
+																	</xs:simpleType>
+																</xs:element>
+															</xs:sequence>
+														</xs:complexType>
+													</xs:element>
 												</xs:choice>
 											</xs:sequence>
 										</xs:complexType>
@@ -2182,8 +2296,8 @@ ambiente.</xs:documentation>
 																			<xs:sequence>
 																				<xs:element name="orig" type="Torig">
 																					<xs:annotation>
-																						<xs:documentation>origem da mercadoria: 0 - Nacional 
-1 - Estrangeira - Importação direta 
+																						<xs:documentation>origem da mercadoria: 0 - Nacional
+1 - Estrangeira - Importação direta
 2 - Estrangeira - Adquirida no mercado interno</xs:documentation>
 																					</xs:annotation>
 																				</xs:element>
@@ -2297,8 +2411,8 @@ ambiente.</xs:documentation>
 																			<xs:sequence>
 																				<xs:element name="orig" type="Torig">
 																					<xs:annotation>
-																						<xs:documentation>origem da mercadoria: 0 - Nacional 
-1 - Estrangeira - Importação direta 
+																						<xs:documentation>origem da mercadoria: 0 - Nacional
+1 - Estrangeira - Importação direta
 2 - Estrangeira - Adquirida no mercado interno</xs:documentation>
 																					</xs:annotation>
 																				</xs:element>
@@ -2514,7 +2628,7 @@ ambiente.</xs:documentation>
 																					<xs:element name="motRedAdRem">
 																						<xs:annotation>
 																							<xs:documentation>Motivo da redução do adrem
-																							1= Transporte coletivo de passageiros; 9=Outros; 
+																							1= Transporte coletivo de passageiros; 9=Outros;
 																						</xs:documentation>
 																						</xs:annotation>
 																						<xs:simpleType>
@@ -2538,8 +2652,8 @@ ambiente.</xs:documentation>
 																			<xs:sequence>
 																				<xs:element name="orig" type="Torig">
 																					<xs:annotation>
-																						<xs:documentation>origem da mercadoria: 0 - Nacional 
-1 - Estrangeira - Importação direta 
+																						<xs:documentation>origem da mercadoria: 0 - Nacional
+1 - Estrangeira - Importação direta
 2 - Estrangeira - Adquirida no mercado interno</xs:documentation>
 																					</xs:annotation>
 																				</xs:element>
@@ -2661,8 +2775,8 @@ ambiente.</xs:documentation>
 																			<xs:sequence>
 																				<xs:element name="orig" type="Torig">
 																					<xs:annotation>
-																						<xs:documentation>origem da mercadoria: 0 - Nacional 
-1 - Estrangeira - Importação direta 
+																						<xs:documentation>origem da mercadoria: 0 - Nacional
+1 - Estrangeira - Importação direta
 2 - Estrangeira - Adquirida no mercado interno</xs:documentation>
 																					</xs:annotation>
 																				</xs:element>
@@ -2787,25 +2901,25 @@ ambiente.</xs:documentation>
 																	<xs:element name="ICMS40">
 																		<xs:annotation>
 																			<xs:documentation>Tributação pelo ICMS
-40 - Isenta 
-41 - Não tributada 
+40 - Isenta
+41 - Não tributada
 50 - Suspensão</xs:documentation>
 																		</xs:annotation>
 																		<xs:complexType>
 																			<xs:sequence>
 																				<xs:element name="orig" type="Torig">
 																					<xs:annotation>
-																						<xs:documentation>origem da mercadoria: 0 - Nacional 
-1 - Estrangeira - Importação direta 
+																						<xs:documentation>origem da mercadoria: 0 - Nacional
+1 - Estrangeira - Importação direta
 2 - Estrangeira - Adquirida no mercado interno</xs:documentation>
 																					</xs:annotation>
 																				</xs:element>
 																				<xs:element name="CST">
 																					<xs:annotation>
-																						<xs:documentation>Tributação pelo ICMS 
-40 - Isenta 
-41 - Não tributada 
-50 - Suspensão 
+																						<xs:documentation>Tributação pelo ICMS
+40 - Isenta
+41 - Não tributada
+50 - Suspensão
 51 - Diferimento</xs:documentation>
 																					</xs:annotation>
 																					<xs:simpleType>
@@ -2884,8 +2998,8 @@ Informar o motivo da desoneração:
 																			<xs:sequence>
 																				<xs:element name="orig" type="Torig">
 																					<xs:annotation>
-																						<xs:documentation>origem da mercadoria: 0 - Nacional 
-																						1 - Estrangeira - Importação direta 
+																						<xs:documentation>origem da mercadoria: 0 - Nacional
+																						1 - Estrangeira - Importação direta
 																						2 - Estrangeira - Adquirida no mercado interno</xs:documentation>
 																					</xs:annotation>
 																				</xs:element>
@@ -3076,14 +3190,14 @@ Informar o motivo da desoneração:
 																			<xs:sequence>
 																				<xs:element name="orig" type="Torig">
 																					<xs:annotation>
-																						<xs:documentation>origem da mercadoria: 0 - Nacional 
-1 - Estrangeira - Importação direta 
+																						<xs:documentation>origem da mercadoria: 0 - Nacional
+1 - Estrangeira - Importação direta
 2 - Estrangeira - Adquirida no mercado interno</xs:documentation>
 																					</xs:annotation>
 																				</xs:element>
 																				<xs:element name="CST">
 																					<xs:annotation>
-																						<xs:documentation>Tributação pelo ICMS 
+																						<xs:documentation>Tributação pelo ICMS
 60 - ICMS cobrado anteriormente por substituição tributária</xs:documentation>
 																					</xs:annotation>
 																					<xs:simpleType>
@@ -3203,15 +3317,15 @@ Informar o motivo da desoneração:
 																	</xs:element>
 																	<xs:element name="ICMS70">
 																		<xs:annotation>
-																			<xs:documentation>Tributação pelo ICMS 
+																			<xs:documentation>Tributação pelo ICMS
 70 - Com redução de base de cálculo e cobrança do ICMS por substituição tributária</xs:documentation>
 																		</xs:annotation>
 																		<xs:complexType>
 																			<xs:sequence>
 																				<xs:element name="orig" type="Torig">
 																					<xs:annotation>
-																						<xs:documentation>origem da mercadoria: 0 - Nacional 
-1 - Estrangeira - Importação direta 
+																						<xs:documentation>origem da mercadoria: 0 - Nacional
+1 - Estrangeira - Importação direta
 2 - Estrangeira - Adquirida no mercado interno</xs:documentation>
 																					</xs:annotation>
 																				</xs:element>
@@ -3417,8 +3531,8 @@ Informar o motivo da desoneração:
 																			<xs:sequence>
 																				<xs:element name="orig" type="Torig">
 																					<xs:annotation>
-																						<xs:documentation>origem da mercadoria: 0 - Nacional 
-1 - Estrangeira - Importação direta 
+																						<xs:documentation>origem da mercadoria: 0 - Nacional
+1 - Estrangeira - Importação direta
 2 - Estrangeira - Adquirida no mercado interno</xs:documentation>
 																					</xs:annotation>
 																				</xs:element>
@@ -3437,7 +3551,7 @@ Informar o motivo da desoneração:
 																				<xs:sequence minOccurs="0">
 																					<xs:element name="modBC">
 																						<xs:annotation>
-																							<xs:documentation>Modalidade de determinação da BC do ICMS: 
+																							<xs:documentation>Modalidade de determinação da BC do ICMS:
 0 - Margem Valor Agregado (%);
 1 - Pauta (valor);
 2 - Preço Tabelado Máximo (valor);
@@ -3673,14 +3787,14 @@ Operação interestadual para consumidor final com partilha do ICMS  devido na o
 																			<xs:sequence>
 																				<xs:element name="orig" type="Torig">
 																					<xs:annotation>
-																						<xs:documentation>origem da mercadoria: 0 - Nacional 
-1 - Estrangeira - Importação direta 
+																						<xs:documentation>origem da mercadoria: 0 - Nacional
+1 - Estrangeira - Importação direta
 2 - Estrangeira - Adquirida no mercado interno</xs:documentation>
 																					</xs:annotation>
 																				</xs:element>
 																				<xs:element name="CST">
 																					<xs:annotation>
-																						<xs:documentation>Tributação pelo ICMS 
+																						<xs:documentation>Tributação pelo ICMS
 10 - Tributada e com cobrança do ICMS por substituição tributária;
 20 – Redução de base de cálculo
 90 – Outros.</xs:documentation>
@@ -3696,7 +3810,7 @@ Operação interestadual para consumidor final com partilha do ICMS  devido na o
 																				</xs:element>
 																				<xs:element name="modBC">
 																					<xs:annotation>
-																						<xs:documentation>Modalidade de determinação da BC do ICMS: 
+																						<xs:documentation>Modalidade de determinação da BC do ICMS:
 0 - Margem Valor Agregado (%);
 1 - Pauta (valor);
 2 - Preço Tabelado Máximo (valor);
@@ -3856,8 +3970,8 @@ Operação interestadual para consumidor final com partilha do ICMS  devido na o
 																			<xs:sequence>
 																				<xs:element name="orig" type="Torig">
 																					<xs:annotation>
-																						<xs:documentation>origem da mercadoria: 0 - Nacional 
-1 - Estrangeira - Importação direta 
+																						<xs:documentation>origem da mercadoria: 0 - Nacional
+1 - Estrangeira - Importação direta
 2 - Estrangeira - Adquirida no mercado interno</xs:documentation>
 																					</xs:annotation>
 																				</xs:element>
@@ -3955,9 +4069,9 @@ Operação interestadual para consumidor final com partilha do ICMS  devido na o
 																			<xs:sequence>
 																				<xs:element name="orig" type="Torig">
 																					<xs:annotation>
-																						<xs:documentation>origem da mercadoria: 0 - Nacional 
-1 - Estrangeira - Importação direta 
-2 - Estrangeira - Adquirida no mercado interno 
+																						<xs:documentation>origem da mercadoria: 0 - Nacional
+1 - Estrangeira - Importação direta
+2 - Estrangeira - Adquirida no mercado interno
 (v2.0)</xs:documentation>
 																					</xs:annotation>
 																				</xs:element>
@@ -3993,15 +4107,15 @@ Operação interestadual para consumidor final com partilha do ICMS  devido na o
 																			<xs:sequence>
 																				<xs:element name="orig" type="Torig" minOccurs="0">
 																					<xs:annotation>
-																						<xs:documentation>origem da mercadoria: 0 - Nacional 
-1 - Estrangeira - Importação direta 
-2 - Estrangeira - Adquirida no mercado interno 
+																						<xs:documentation>origem da mercadoria: 0 - Nacional
+1 - Estrangeira - Importação direta
+2 - Estrangeira - Adquirida no mercado interno
 (v2.0)</xs:documentation>
 																					</xs:annotation>
 																				</xs:element>
 																				<xs:element name="CSOSN">
 																					<xs:annotation>
-																						<xs:documentation>102- Tributada pelo Simples Nacional sem permissão de crédito. 
+																						<xs:documentation>102- Tributada pelo Simples Nacional sem permissão de crédito.
 103 – Isenção do ICMS  no Simples Nacional para faixa de receita bruta.
 300 – Imune.
 400 – Não tributda pelo Simples Nacional (v.2.0) (v.2.0)</xs:documentation>
@@ -4227,8 +4341,8 @@ Operação interestadual para consumidor final com partilha do ICMS  devido na o
 																			<xs:sequence>
 																				<xs:element name="orig" type="Torig">
 																					<xs:annotation>
-																						<xs:documentation>origem da mercadoria: 0 - Nacional 
-1 - Estrangeira - Importação direta 
+																						<xs:documentation>origem da mercadoria: 0 - Nacional
+1 - Estrangeira - Importação direta
 2 - Estrangeira - Adquirida no mercado interno</xs:documentation>
 																					</xs:annotation>
 																				</xs:element>
@@ -4316,8 +4430,8 @@ Operação interestadual para consumidor final com partilha do ICMS  devido na o
 																			<xs:sequence>
 																				<xs:element name="orig" type="Torig" minOccurs="0">
 																					<xs:annotation>
-																						<xs:documentation>origem da mercadoria: 0 - Nacional 
-1 - Estrangeira - Importação direta 
+																						<xs:documentation>origem da mercadoria: 0 - Nacional
+1 - Estrangeira - Importação direta
 2 - Estrangeira - Adquirida no mercado interno</xs:documentation>
 																					</xs:annotation>
 																				</xs:element>
@@ -4335,7 +4449,7 @@ Operação interestadual para consumidor final com partilha do ICMS  devido na o
 																				<xs:sequence minOccurs="0">
 																					<xs:element name="modBC">
 																						<xs:annotation>
-																							<xs:documentation>Modalidade de determinação da BC do ICMS: 
+																							<xs:documentation>Modalidade de determinação da BC do ICMS:
 0 - Margem Valor Agregado (%);
 1 - Pauta (valor);
 2 - Preço Tabelado Máximo (valor);
@@ -5356,7 +5470,7 @@ Substituição Tributaria;</xs:documentation>
 											<xs:documentation>Valor total do Item, correspondente à sua participação no total da nota. A soma dos itens deverá corresponder ao total da nota.</xs:documentation>
 										</xs:annotation>
 									</xs:element>
-									<xs:element name="DFeReferenciado" minOccurs="0">
+									<xs:element name="DFeReferenciado" minOccurs="0" maxOccurs="99">
 										<xs:annotation>
 											<xs:documentation>Referenciamento de item de outros DFe</xs:documentation>
 										</xs:annotation>
@@ -5377,6 +5491,45 @@ Substituição Tributaria;</xs:documentation>
 															<xs:pattern value="[1-9]{1}[0-9]{0,1}|[1-8]{1}[0-9]{2}|[9]{1}[0-8]{1}[0-9]{1}|[9]{1}[9]{1}[0]{1}"/>
 														</xs:restriction>
 													</xs:simpleType>
+												</xs:element>
+												<xs:element name="indRefPerda" minOccurs="0">
+													<xs:annotation>
+														<xs:documentation>Indicador do tributo a ser estornado do DF-e referenciado:
+														1=IBS/CBS;
+														2=ICMS;
+														3=IBS/CBS e ICMS</xs:documentation>
+													</xs:annotation>
+													<xs:simpleType>
+														<xs:restriction base="xs:string">
+															<xs:whiteSpace value="preserve"/>
+															<xs:enumeration value="1"/>
+															<xs:enumeration value="2"/>
+															<xs:enumeration value="3"/>
+														</xs:restriction>
+													</xs:simpleType>
+												</xs:element>
+											</xs:sequence>
+										</xs:complexType>
+									</xs:element>
+									<xs:element name="gPagAntecipado" minOccurs="0">
+										<xs:annotation>
+											<xs:documentation>Grupo de notas de antecipação de pagamento</xs:documentation>
+										</xs:annotation>
+										<xs:complexType>
+											<xs:sequence>
+												<xs:element name="gRefNFe" maxOccurs="99">
+													<xs:annotation>
+														<xs:documentation>Grupo de referências de notas de antecipação de pagamento</xs:documentation>
+													</xs:annotation>
+													<xs:complexType>
+														<xs:sequence>
+															<xs:element name="refNFe" type="TChNFe">
+																<xs:annotation>
+																	<xs:documentation>Chave de acesso da NF-e de antecipação de pagamento</xs:documentation>
+																</xs:annotation>
+															</xs:element>
+														</xs:sequence>
+													</xs:complexType>
 												</xs:element>
 											</xs:sequence>
 										</xs:complexType>
@@ -7006,7 +7159,7 @@ tipo de ato concessório:
 			<xs:sequence minOccurs="0">
 				<xs:element name="cMsg">
 					<xs:annotation>
-						<xs:documentation>Código da Mensagem (v2.0) 
+						<xs:documentation>Código da Mensagem (v2.0)
 alterado para tamanho variavel 1-4. (NT2011/004)</xs:documentation>
 					</xs:annotation>
 					<xs:simpleType>
@@ -7569,15 +7722,16 @@ alterado para tamanho variavel 1-4. (NT2011/004)</xs:documentation>
 	</xs:simpleType>
 	<xs:simpleType name="TTpNFDebito">
 		<xs:annotation>
-			<xs:documentation>Tipo de Nota de Débito: 
-			01=Transferência de créditos para Cooperativas; 
-			02=Anulação de Crédito por Saídas Imunes/Isentas; 
-			03=Débitos de notas fiscais não processadas na apuração; 
-			04=Multa e juros; 
-			05=Transferência de crédito na sucessão; 
-			06=Pagamento antecipado; 
+			<xs:documentation>Tipo de Nota de Débito:
+			01=Transferência de créditos para Cooperativas;
+			02=Anulação de Crédito por Saídas Imunes/Isentas;
+			03=Débitos de notas fiscais não processadas na apuração;
+			04=Multa e juros;
+			05=Transferência de crédito na sucessão;
+			06=Pagamento antecipado;
 			07=Perda em estoque (Perecimento, Perda, Furto, Roubo);
-			08=Desenquadramento do SN;</xs:documentation>
+			08=Desenquadramento do SN;
+			09=Retorno por recusa parcial na entrega (emitida pelo Destinatário);</xs:documentation>
 		</xs:annotation>
 		<xs:restriction base="xs:string">
 			<xs:whiteSpace value="preserve"/>
@@ -7589,17 +7743,18 @@ alterado para tamanho variavel 1-4. (NT2011/004)</xs:documentation>
 			<xs:enumeration value="06"/>
 			<xs:enumeration value="07"/>
 			<xs:enumeration value="08"/>
+			<xs:enumeration value="09"/>
 		</xs:restriction>
 	</xs:simpleType>
 	<xs:simpleType name="TTpNFCredito">
 		<xs:annotation>
-			<xs:documentation>Tipo de Nota de Crédito: 
-			01=Multa e juros; 
+			<xs:documentation>Tipo de Nota de Crédito:
+			01=Multa e juros;
 			02=Apropriação de crédito presumido de IBS sobre o saldo devedor na ZFM (art. 450, § 1º, LC 214/25);
 			03=Retorno por recusa na entrega ou por não localização do destinatário na tentativa de entrega;
-			04=Redução de valores;
+			04=Redução de valores ou quantidades;
 			05=Transferência de crédito na sucessão;
-			06=Retorno por recusa parcial na entrega; 
+			06=Retorno por recusa parcial na entrega;
 			</xs:documentation>
 		</xs:annotation>
 		<xs:restriction base="xs:string">
@@ -7799,4 +7954,32 @@ alterado para tamanho variavel 1-4. (NT2011/004)</xs:documentation>
 			</xs:choice>
 		</xs:sequence>
 	</xs:complexType>
+	<xs:complexType name="TIdentificacaoAdicional">
+		<xs:annotation>
+			<xs:documentation>Tipo Identificação Adicional</xs:documentation>
+		</xs:annotation>
+		<xs:choice>
+			<xs:element name="CPFAdicional" type="TCpf"/>
+			<xs:element name="CNPJAdicional" type="TCnpj"/>
+		</xs:choice>
+	</xs:complexType>
+	<xs:simpleType name="TcIndOpCN">
+		<xs:annotation>
+			<xs:documentation>Código do tipo de operação da contranota de produtor rural:
+			1=Contranota de fixação: quando a quantidade e/ou o valor definitivos da operação só são apurados depois do recebimento da mercadoria (ex.: preço a fixar, pesagem ou classificação no destino). Informa as quantidades e os valores totais efetivos da operação, que podem ser diferentes dos que constam na nota do produtor rural referenciada;
+			2=Contranota simples: quando as quantidades e os valores da operação são os mesmos que constam na nota do produtor rural referenciada, sem ajuste;
+			3=NF-e de Entrada de complementação: quando as quantidades e valores são complementares, referenciando a nota do produtor rural complementada;
+			4=NF-e de Entrada, sem emissão de nota pelo produtor rural;
+			5=NF-e de Entrada, com emissão de nota posterior pelo produtor rural referenciando a NF-e de Entrada.
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:whiteSpace value="preserve"/>
+			<xs:enumeration value="1"/>
+			<xs:enumeration value="2"/>
+			<xs:enumeration value="3"/>
+			<xs:enumeration value="4"/>
+			<xs:enumeration value="5"/>
+		</xs:restriction>
+	</xs:simpleType>
 </xs:schema>

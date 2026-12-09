@@ -58,6 +58,9 @@ trait TraitTagDetIBSCBS
             'indDoacao',
             'vBC',
             'vIBS',
+            //dados grupo de Redução da BC
+            'gRedBC_vRedBCIBS',
+            'gRedBC_vRedBCCBS',
             //dados IBS Estadual
             'gIBSUF_pIBSUF', //opcional Alíquota do IBS de competência das UF 3v2-4, OBRIGATÓRIO se vBC for informado
             'gIBSUF_pDif', //opcional Percentual do diferimento 3v2-4
@@ -80,6 +83,9 @@ trait TraitTagDetIBSCBS
             'gIBSMun_vIBSMun', //opcional Valor do IBS de competência do Município 13v2
             // dados CBS (imposto federal)
             'gCBS_pCBS', //opcional Alíquota da CBS 3v2-4
+            'gCBS_indTransicao408', //opcional
+            //Indicador de que o fornecimento se enquadra na situação do Artigo 408 da LC 214/25 (fornecimento
+            // tributado pelo PIS e COFINS)
             // OBRIGATÓRIO se vBC for informado
             'gCBS_pDif', //opcional Percentual do diferimento 3v2-4
             'gCBS_vDif', //opcional Valor do Diferimento 13v2
@@ -153,6 +159,26 @@ trait TraitTagDetIBSCBS
                 true,
                 "$identificador Base de cálculo do IBS e CBS (vBC)"
             );
+            if (isset($std->gRedBC_vRedBCIBS) || isset($std->gRedBC_vRedBCIBS)) {
+                $identificador = "UB16a <IBSCBS/gIBSCBS/gRedCB> -";
+                $gRed = $this->dom->createElement("gRedBC");
+                $this->dom->addChild(
+                    $gRed,
+                    "vRedBCIBS",
+                    $this->conditionalNumberFormatting($std->gRedBC_vRedBCIBS ?? null),
+                    false,
+                    "$identificador Valor da Redução da base de cálculo do IBS (vRedBCIBS)"
+                );
+                $this->dom->addChild(
+                    $gRed,
+                    "vRedBCCBS",
+                    $this->conditionalNumberFormatting($std->gRedBC_vRedBCCBS ?? null),
+                    true,
+                    "$identificador Valor da Redução da base de cálculo do CBS (vRedBCCBS)"
+                );
+                $gIBSCBS->appendChild($gRed);
+            }
+
             $identificador = "UB12 <IBSCBS/gIBSCBS/gIBSUF> -";
             $gIBSUF = $this->dom->createElement("gIBSUF");
             $this->dom->addChild(
@@ -322,6 +348,14 @@ trait TraitTagDetIBSCBS
                 $this->conditionalNumberFormatting($std->gCBS_pCBS, 4),
                 true,
                 "$identificador Alíquota da CBS (pCBS)"
+            );
+            $this->dom->addChild(
+                $gCBS,
+                "indTransicao408",
+                ($std->gCBS_indTransicao408 == 1) ? 1 : null,
+                false,
+                "$identificador Indicador de que o fornecimento se enquadra na situação do Artigo 408 "
+                    . "da LC 214/25 (fornecimento tributado pelo PIS e COFINS) (indTransicao408)"
             );
             if (isset($std->gCBS_pDif)) {
                 $gDif = $this->dom->createElement("gDif");
@@ -1041,12 +1075,20 @@ trait TraitTagDetIBSCBS
     {
         $possible = [
             'item',
+            'competApur',
             'vIBS',
             'vCBS'
         ];
         $std = $this->equilizeParameters($std, $possible);
         $identificador = "UB106 gTranfCred Item: $std->item -";
         $gTrans = $this->dom->createElement("gTransfCred");
+        $this->dom->addChild(
+            $gTrans,
+            "competApur",
+            $std->competApur,
+            true,
+            "$identificador Ano e mês referência do período de apuração (AAAA-MM) (competApur)"
+        );
         $this->dom->addChild(
             $gTrans,
             "vIBS",
@@ -1172,6 +1214,7 @@ trait TraitTagDetIBSCBS
             'item',
             'vIBSEstCred',
             'vCBSEstCred',
+            'dPerda'
         ];
         $std = $this->equilizeParameters($std, $possible);
         $identificador = "UB116 gEstornoCred Item: $std->item -";
@@ -1195,6 +1238,14 @@ trait TraitTagDetIBSCBS
             true,
             "$identificador Valor do CBS a ser estornado (vCBSEstCred)"
         );
+        $this->dom->addChild(
+            $estorno,
+            "dPerda",
+            $std->dPerda,
+            false,
+            "$identificador Data (atual ou retroativa) da ocorrência do perecimento, perda, roubo ou "
+                . "furto (AAAA-MM-DD) (dPerda)"
+        );
         $this->aGEstornoCred[$std->item] = $estorno;
         return $estorno;
     }
@@ -1214,6 +1265,7 @@ trait TraitTagDetIBSCBS
             'item',
             'vBCCredPres',
             'cCredPres',
+            'xDecPag',
             'ibs_pCredPres',
             'ibs_vCredPres',
             'ibs_vCredPresCondSus',
@@ -1241,6 +1293,13 @@ trait TraitTagDetIBSCBS
             $std->cCredPres,
             true,
             "$identificador Código de Classificação do Crédito Presumido (cCredPres)"
+        );
+        $this->dom->addChild(
+            $cred,
+            "xDecPag",
+            $std->xDecPag,
+            false,
+            "$identificador Declaração de Pagamento ao Fornecedor (xDecPag)"
         );
         if (isset($std->ibs_pCredPres) && (isset($std->ibs_vCredPres) || isset($std->ibs_vCredPresCondSus))) {
             $gibs = $this->dom->createElement("gIBSCredPres");

@@ -296,7 +296,7 @@
 			<xs:element name="cClassTrib" type="TcClassTrib"/>
 			<xs:element name="indDoacao" type="TIndDoacao" minOccurs="0">
 				<xs:annotation>
-					<xs:documentation>Indica se a operação é de doação</xs:documentation>
+					<xs:documentation>Indica se a operação é de doação ou amostra grátis</xs:documentation>
 				</xs:annotation>
 			</xs:element>
 			<xs:element name="gIBSCBS" type="TCIBS_NFe" minOccurs="0"/>
@@ -320,7 +320,7 @@
 			<xs:element name="cClassTrib" type="TcClassTrib"/>
 			<xs:element name="indDoacao" type="TIndDoacao" minOccurs="0">
 				<xs:annotation>
-					<xs:documentation>Indica se a operação é de doação</xs:documentation>
+					<xs:documentation>Indica se a operação é de doação ou amostra grátis</xs:documentation>
 				</xs:annotation>
 			</xs:element>
 			<xs:choice minOccurs="0">
@@ -346,7 +346,7 @@
 					<xs:documentation>Grupo de informações da composição do valor do IBS e da CBS para o Simples Nacional</xs:documentation>
 				</xs:annotation>
 			</xs:element>
-			<xs:element name="gEstornoCred" type="TEstornoCred" minOccurs="0">
+			<xs:element name="gEstornoCred" type="TEstornoCred_NFe" minOccurs="0">
 				<xs:annotation>
 					<xs:documentation>Informado conforme indicador no cClassTrib</xs:documentation>
 				</xs:annotation>
@@ -896,6 +896,27 @@
 					<xs:documentation>Valor do BC</xs:documentation>
 				</xs:annotation>
 			</xs:element>
+			<xs:element name="gRedBC" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Grupo de Redução da Base de Cálculo. Preenchimento conforme definido nos artigos 406 e 407 da LC 214/25. Observação: preenchimento permitido se:
+					- indBemMovelUsado = 2-Venda de Bens de Capital;
+					- indBemMovelUsado = 3-Revenda de bens de Capital;</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="vRedBCIBS" type="TDec1302RTC" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Valor da Redução da base de cálculo do IBS</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="vRedBCCBS" type="TDec1302RTC" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Valor da Redução da base de cálculo da CBS</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
 			<xs:sequence>
 				<xs:element name="gIBSUF">
 					<xs:annotation>
@@ -982,6 +1003,17 @@
 								<xs:documentation>Aliquota da CBS (em percentual)</xs:documentation>
 							</xs:annotation>
 						</xs:element>
+						<xs:element name="indTransicao408" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Indicador de que o fornecimento se enquadra na situação do Artigo 408 da LC 214/25 (fornecimento tributado pelo PIS e COFINS)</xs:documentation>
+							</xs:annotation>
+							<xs:simpleType>
+								<xs:restriction base="xs:string">
+									<xs:whiteSpace value="preserve"/>
+									<xs:enumeration value="1"/>
+								</xs:restriction>
+							</xs:simpleType>
+						</xs:element>
 						<xs:element name="gDif" type="TDif" minOccurs="0">
 							<xs:annotation>
 								<xs:documentation>Grupo de campos do Diferimento</xs:documentation>
@@ -1058,7 +1090,8 @@
 				</xs:element>
 				<xs:element name="vCredPresCondSus" type="TDec1302RTC">
 					<xs:annotation>
-						<xs:documentation>Valor do Crédito Presumido Condição Suspensiva, preencher apenas para cCredPres que possui indicação de Condição Suspensiva</xs:documentation>
+						<xs:documentation>Valor do Crédito Presumido Condição Suspensiva</xs:documentation>
+						<xs:documentation>Preencher somente quando cCredPres=04 e tpNF=0-Entrada</xs:documentation>
 					</xs:annotation>
 				</xs:element>
 			</xs:choice>
@@ -1288,6 +1321,11 @@ Obs: esse DFe deverá ter o indAntecipacaoPgto marcado no grupo ide</xs:document
 			<xs:documentation>Tipo Transferência de Crédito</xs:documentation>
 		</xs:annotation>
 		<xs:sequence>
+			<xs:element name="competApur" type="TCompetApur">
+				<xs:annotation>
+					<xs:documentation>Ano e mês referência do período de apuração (AAAA-MM)</xs:documentation>
+				</xs:annotation>
+			</xs:element>			
 			<xs:element name="vIBS" type="TDec1302RTC">
 				<xs:annotation>
 					<xs:documentation>Valor do IBS a ser transferido</xs:documentation>
@@ -1379,6 +1417,28 @@ comercializado.</xs:documentation>
 			</xs:element>
 		</xs:sequence>
 	</xs:complexType>
+	<xs:complexType name="TEstornoCred_NFe">
+		<xs:annotation>
+			<xs:documentation>Tipo Estorno de Crédito</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="vIBSEstCred" type="TDec1302RTC">
+				<xs:annotation>
+					<xs:documentation>Valor do IBS a ser estornado</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="vCBSEstCred" type="TDec1302RTC">
+				<xs:annotation>
+					<xs:documentation>Valor da CBS a ser estornada</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="dPerda" type="TDataRTC" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Data (atual ou retroativa) da ocorrência do perecimento, perda, roubo ou furto (AAAA-MM-DD)</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
 	<xs:complexType name="TAjusteCompet">
 		<xs:annotation>
 			<xs:documentation>Tipo Ajuste de Competência</xs:documentation>
@@ -1415,6 +1475,18 @@ comercializado.</xs:documentation>
 				<xs:annotation>
 					<xs:documentation>Código de Classificação do Crédito Presumido do IBS e da CBS</xs:documentation>
 				</xs:annotation>
+			</xs:element>
+			<xs:element name="xDecPag" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Declaração de Pagamento ao Fornecedor</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:whiteSpace value="preserve"/>
+						<xs:enumeration value="Declaro, para fins de apropriação do crédito presumido solicitado, relativo à operação registrada no documento fiscal eletrônico: I - já ter efetuado o pagamento integral do valor da operação ao fornecedor, nos termos do art. 126, § 5º, II, da Lei Complementar nº 214, de 16 de janeiro de 2025; II - estar ciente de que a prestação de declaração falsa sujeita-me às penalidades administrativas e sanções penais previstas na legislação, sem prejuízo do estorno do crédito indevidamente apropriado com os acréscimos legais."/>
+						<xs:enumeration value="Declaro, para fins de apropriacao do credito presumido solicitado, relativo a operacao registrada no documento fiscal eletronico: I - ja ter efetuado o pagamento integral do valor da operacao ao fornecedor, nos termos do art. 126, paragrafo 5o, II, da Lei Complementar no 214, de 16 de janeiro de 2025; II - estar ciente de que a prestacao de declaracao falsa sujeita-me as penalidades administrativas e sancoes penais previstas na legislacao, sem prejuizo do estorno do credito indevidamente apropriado com os acrescimos legais."/>
+					</xs:restriction>
+				</xs:simpleType>
 			</xs:element>
 			<xs:element name="gIBSCredPres" type="TCredPres" minOccurs="0">
 				<xs:annotation>
@@ -1951,4 +2023,13 @@ OBS: Percentuais definidos no art. 450, § 1º, da LC 214/25 para o cálculo do 
 			</xs:element>
 		</xs:sequence>
 	</xs:complexType>
+	<xs:simpleType name="TDataRTC">
+		<xs:annotation>
+			<xs:documentation> Tipo data AAAA-MM-DD</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:whiteSpace value="preserve"/>
+			<xs:pattern value="(((20(([02468][048])|([13579][26]))-02-29))|(20[0-9][0-9])-((((0[1-9])|(1[0-2]))-((0[1-9])|(1\d)|(2[0-8])))|((((0[13578])|(1[02]))-31)|(((0[1,3-9])|(1[0-2]))-(29|30)))))"/>
+		</xs:restriction>
+	</xs:simpleType>
 </xs:schema>

@@ -71,6 +71,15 @@
 			<xs:pattern value="[0-9]{6}[0-9A-Z]{12}[0-9]{26}"/>
 		</xs:restriction>
 	</xs:simpleType>
+	<xs:simpleType name="TidEvento">
+		<xs:annotation>
+			<xs:documentation>Identificador do evento, formado por "ID" + tpEvento + Chave da NF-e + nSeqEvento</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:whiteSpace value="preserve"/>
+			<xs:pattern value="ID[0-9]{12}[0-9A-Z]{12}[0-9]{28}"/>
+		</xs:restriction>
+	</xs:simpleType>
 	<xs:simpleType name="TProt">
 		<xs:annotation>
 			<xs:documentation>Tipo Número do Protocolo de Status</xs:documentation>
@@ -962,4 +971,31 @@ acrescentado:
 			</xs:element>
 		</xs:sequence>
 	</xs:group>
+	<xs:simpleType name="TCST">
+		<xs:annotation>
+			<xs:documentation>Código Situação Tributária do IBS/CBS</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:whiteSpace value="preserve"/>
+			<xs:pattern value="\d{3}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="TcClassTrib">
+		<xs:annotation>
+			<xs:documentation>Código de Classificação Tributária do IBS e da CBS</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:whiteSpace value="preserve"/>
+			<xs:pattern value="\d{6}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="TcCredPres">
+		<xs:annotation>
+			<xs:documentation>Código de Classificação do Crédito Presumido do IBS e da CBS, conforme tabela cCredPres</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:whiteSpace value="preserve"/>
+			<xs:pattern value="\d{2}"/>
+		</xs:restriction>
+	</xs:simpleType>
 </xs:schema>
