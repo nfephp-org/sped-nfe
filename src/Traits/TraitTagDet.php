@@ -53,6 +53,7 @@ trait TraitTagDet
             'cBenef',
             'tpCredPresIBSZFM',
             'EXTIPI',
+            'nDPI',
             'CFOP',
             'uCom',
             'qCom',
@@ -63,12 +64,15 @@ trait TraitTagDet
             'uTrib',
             'qTrib',
             'vUnTrib',
+            'vUnComLiq',
+            'vProdLiq',
             'vFrete',
             'vSeg',
             'vDesc',
             'vOutro',
             'indTot',
             'indBemMovelUsado',
+            'cAtivSN',
             'xPed',
             'nItemPed',
             'nFCI',
@@ -85,6 +89,7 @@ trait TraitTagDet
         }
         $this->aVItem[$std->item]['indTot'] = ($std->indTot ?? 0);
         $this->aVItem[$std->item]['vProd'] = ($std->vProd ?? 0);
+        $this->aVItem[$std->item]['vProdLiq'] = ($std->vProd ?? 0);
         $this->aVItem[$std->item]['vDesc'] = ($std->vDesc ?? 0);
         $this->aVItem[$std->item]['vSeg'] = ($std->vSeg ?? 0);
         $this->aVItem[$std->item]['vFrete'] = ($std->vFrete ?? 0);
@@ -93,6 +98,10 @@ trait TraitTagDet
         //totalizador
         if ($std->indTot == 1) {
             $this->stdTot->vProd += (float) $this->conditionalNumberFormatting($std->vProd);
+        }
+        //NT2026.008 - soma em vProdLiqTot apenas o vProdLiq que vai para o XML do item (ver abaixo)
+        if (!empty($std->vUnComLiq) && !empty($std->vProdLiq)) {
+            $this->stdTot->vProdLiq += (float) $this->conditionalNumberFormatting($std->vProdLiq);
         }
         $this->stdTot->vFrete += (float) $this->conditionalNumberFormatting($std->vFrete);
         $this->stdTot->vSeg += (float) $this->conditionalNumberFormatting($std->vSeg);
@@ -204,6 +213,14 @@ trait TraitTagDet
             false,
             "$identificador Preencher de acordo com o código EX da TIPI"
         );
+        //nDPI
+        $this->dom->addChild(
+            $prod,
+            "nDPI",
+            $std->nDPI,
+            false,
+            "$identificador Número do DPI - Demonstrativo de Produto Internado"
+        );
         $this->dom->addChild(
             $prod,
             "CFOP",
@@ -239,6 +256,23 @@ trait TraitTagDet
             true,
             "$identificador Valor Total Bruto dos Produtos ou Serviços"
         );
+        //NT2026.008 - caso sejam declarados incluir os valores abaixo
+        if (!empty($std->vUnComLiq) && !empty($std->vProdLiq)) {
+            $this->dom->addChild(
+                $prod,
+                "vUnComLiq",
+                $this->conditionalNumberFormatting($std->vUnComLiq ?? null, 10),
+                false,
+                "$identificador Valor Líquido Unitário do Produto ou Serviço (sem tributos)"
+            );
+            $this->dom->addChild(
+                $prod,
+                "vProdLiq",
+                $this->conditionalNumberFormatting($std->vProdLiq ?? null),
+                false,
+                "$identificador Valor Líquido do Produto ou Serviço (sem tributos)"
+            );
+        }
         $this->dom->addChild(
             $prod,
             "cEANTrib",
@@ -318,6 +352,14 @@ trait TraitTagDet
             !empty($std->indBemMovelUsado) ? 1 : null,
             false,
             "$identificador Indicador de fornecimento de bem móvel usado (indBemMovelUsado)"
+        );
+        //PL_010h
+        $this->dom->addChild(
+            $prod,
+            "cAtivSN",
+            $std->cAtivSN,
+            false,
+            "$identificador Código de atividade do Simples Nacional (cAtivSN)"
         );
         $this->dom->addChild(
             $prod,
