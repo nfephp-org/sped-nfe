@@ -349,7 +349,7 @@ trait TraitTagDet
         $this->dom->addChild(
             $prod,
             "indBemMovelUsado",
-            !empty($std->indBemMovelUsado) ? 1 : null,
+            !empty($std->indBemMovelUsado) ? (string) $std->indBemMovelUsado : null,
             false,
             "$identificador Indicador de fornecimento de bem móvel usado (indBemMovelUsado)"
         );
