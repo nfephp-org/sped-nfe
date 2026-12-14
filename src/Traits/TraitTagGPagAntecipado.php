@@ -23,8 +23,10 @@ trait TraitTagGPagAntecipado
      * @return DOMElement
      * @throws DOMException
      */
-    public function taggPagAntecipado(stdClass $std): DOMElement
+    public function taggPagAntecipado(stdClass $std): ?DOMElement
     {
+        return null;
+        /*
         $possible = ['refNFe'];
         $std = $this->equilizeParameters($std, $possible);
         $identificador = 'BC01 gPagAntecipado -';
@@ -38,5 +40,6 @@ trait TraitTagGPagAntecipado
         );
         $this->aGPagAntecipado[] = $std->refNFe;
         return $gc;
+        */
     }
 }
