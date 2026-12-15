@@ -1152,7 +1152,9 @@ class Tools extends ToolsCommon
             211144 => ['versao' => '1.00', 'nome' => 'envEvento'],
             211150 => ['versao' => '1.00', 'nome' => 'envEvento'],
             211154 => ['versao' => '1.00', 'nome' => 'envEvento'],
+            211158 => ['versao' => '1.00', 'nome' => 'envEvento'],
             211170 => ['versao' => '1.00', 'nome' => 'envEvento'],
+            211180 => ['versao' => '1.00', 'nome' => 'envEvento'],
             211190 => ['versao' => '1.00', 'nome' => 'envEvento'],
             212110 => ['versao' => '1.00', 'nome' => 'envEvento'],
             212120 => ['versao' => '1.00', 'nome' => 'envEvento'],
@@ -1185,22 +1187,33 @@ class Tools extends ToolsCommon
                 [
                     self::EVT_CONCILIACAO,
                     self::EVT_CANCELA_CONCILIACAO,
+                    110001,
                     110300,
                     112110,
-                    211110,
-                    211120,
-                    211128,
-                    211130,
-                    211140,
-                    211150,
-                    212110,
-                    212120,
-                    110001,
                     112120,
-                    211124,
+                    112124,
                     112130,
                     112140,
                     112150,
+                    112160,
+                    211110,
+                    211114,
+                    211118,
+                    211120,
+                    211124,
+                    211128,
+                    211130,
+                    211134,
+                    211140,
+                    211144,
+                    211150,
+                    211154,
+                    211158,
+                    211170,
+                    211180,
+                    211190,
+                    212110,
+                    212120,
                     self::EVT_INSUCESSO_ENTREGA,
                     self::EVT_CANCELA_INSUCESSO_ENTREGA,
                 ]
@@ -1602,11 +1615,11 @@ class Tools extends ToolsCommon
                 break;
             case 212110:
                 $std->alias = 'envEvento';
-                $std->desc = 'Manifestação sobre Pedido de Transferência de Crédito de IBS em Operação de Sucessão';
+                $std->desc = 'Manifestação sobre Pedido de Transferência de Crédito de IBS em Operações de Sucessão';
                 break;
             case 212120:
                 $std->alias = 'envEvento';
-                $std->desc = 'Manifestação sobre Pedido de Transferência de Crédito de CBS em Operação de Sucessão';
+                $std->desc = 'Manifestação sobre Pedido de Transferência de Crédito de CBS em Operações de Sucessão';
                 break;
             default:
                 $msg = "O código do tipo de evento informado não corresponde a "

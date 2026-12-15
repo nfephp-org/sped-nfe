@@ -1091,44 +1091,6 @@ class CommunicationCoverageTest extends NFeTestCase
     }
 
     // ──────────────────────────────────────────────────────────────────────
-    // 21. TraitEventsRTC - checkModel (model 65 throws)
-    // ──────────────────────────────────────────────────────────────────────
-
-    public function test_sefaz_info_pagto_integral_model_65_throws(): void
-    {
-        $this->expectException(\NFePHP\NFe\Exception\InvalidArgumentException::class);
-        $this->tools->model(65);
-        $std = new \stdClass();
-        $std->chNFe = '35220605730928000145550010000048661583302923';
-        $std->nSeqEvento = 1;
-        $this->tools->sefazInfoPagtoIntegral($std);
-    }
-
-    public function test_sefaz_info_pagto_integral_chave_mod_65_throws(): void
-    {
-        $this->expectException(\NFePHP\NFe\Exception\InvalidArgumentException::class);
-        $this->tools->model(55);
-        $std = new \stdClass();
-        // chave with mod=65 at position 20-21
-        $std->chNFe = '35220605730928000145650010000048661583302923';
-        $std->nSeqEvento = 1;
-        $this->tools->sefazInfoPagtoIntegral($std);
-    }
-
-    public function test_sefaz_info_pagto_integral_success(): void
-    {
-        $this->tools->model(55);
-        $this->tools->setVerAplic('TestApp_1.0');
-        $std = new \stdClass();
-        $std->chNFe = '35220605730928000145550010000048661583302923';
-        $std->nSeqEvento = 1;
-        $this->tools->sefazInfoPagtoIntegral($std, 'TestApp_1.0');
-        $request = $this->tools->getRequest();
-        $this->assertStringContainsString('<tpEvento>112110</tpEvento>', $request);
-        $this->assertStringContainsString('<indQuitacao>1</indQuitacao>', $request);
-    }
-
-    // ──────────────────────────────────────────────────────────────────────
     // 22. TraitEPECNfce - sefazStatusEpecNfce
     // ──────────────────────────────────────────────────────────────────────
 

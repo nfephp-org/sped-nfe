@@ -220,6 +220,7 @@ trait TraitEventsRTC
      */
     public function sefazDeclaracaoTributoBemNaoInternalizado(stdClass $std, ?string $verAplic = null): string
     {
+        /* @todo FALTA XSD PARA DEFINIR A ESTRUTURA DAS TAG DO XML */
         //apenas 55
         $this->checkModel($std, [55]);
         $verAplic = $this->resolveVerAplic($verAplic);
@@ -236,24 +237,24 @@ trait TraitEventsRTC
         $comp = '';
         foreach ($std->itens as $item) {
             $pAliqEfetRegIBSUF = self::formatValue($item->pAliqEfetRegIBSUF, 4);
-            $vTribRegIBSUF = self::formatValue($item->pAliqEfetRegIBSUF, 2);
+            $vTribRegIBSUF = self::formatValue($item->vTribRegIBSUF, 2);
             $pAliqEfetRegIBSMun = self::formatValue($item->pAliqEfetRegIBSMun, 4);
-            $vTribRegIBSMun = self::formatValue($item->pAliqEfetRegIBSMun, 2);
+            $vTribRegIBSMun = self::formatValue($item->vTribRegIBSMun, 2);
             $pAliqEfetRegCBS = self::formatValue($item->pAliqEfetRegCBS, 4);
             $vTribRegCBS = self::formatValue($item->vTribRegCBS, 2);
-            $comp = "<gTribRegular>"
+            $comp .= "<gTribRegular>"
                 . "<nItem>{$item->item}</nItem>"
                 . "<CSTReg>{$item->CSTReg}</CSTReg>"
                 . "<cClassTribReg>{$item->cClassTribReg}</cClassTribReg>"
-                . "<pAliqEfetRegIBSUF>{$pAliqEfetRegIBSUF}</pAliqEfetRegIBSUF"
+                . "<pAliqEfetRegIBSUF>{$pAliqEfetRegIBSUF}</pAliqEfetRegIBSUF>"
                 . "<vTribRegIBSUF>{$vTribRegIBSUF}</vTribRegIBSUF>"
                 . "<pAliqEfetRegIBSMun>{$pAliqEfetRegIBSMun}</pAliqEfetRegIBSMun>"
                 . "<vTribRegIBSMun>{$vTribRegIBSMun}</vTribRegIBSMun>"
-                . "<pAliqEfetRegCBS>{$pAliqEfetRegCBS}</pAliqEfetRegCBS"
+                . "<pAliqEfetRegCBS>{$pAliqEfetRegCBS}</pAliqEfetRegCBS>"
                 . "<vTribRegCBS>{$vTribRegCBS}</vTribRegCBS>"
                 . "</gTribRegular>";
         }
-        $tagAdic = "<cOrgaoAutor>{$this->cUF}</cOrgaoAutor>"
+        $tagAdic = "<cOrgaoAutor>{$std->cUF}</cOrgaoAutor>"
             . "<tpAutor>{$std->tpAutor}</tpAutor>"  //1=Empresa Emitente
             . "<verAplic>{$verAplic}</verAplic>"
             . "<indInternalizacao>{$std->indInternalizacao}</indInternalizacao>"
@@ -428,7 +429,7 @@ trait TraitEventsRTC
      * Código do Tipo de Evento: 112160
      * Observação: Evento incremental, passível de cancelamento.
      */
-    public function sefazInfoPagamentoAntecipado(stdClass $std, ?string $verAplic): string
+    public function sefazInfoPagamentoAntecipado(stdClass $std, ?string $verAplic = null): string
     {
         //apenas 55
         $this->checkModel($std);
@@ -475,8 +476,6 @@ trait TraitEventsRTC
      */
     public function sefazSolApropCredPresumido(stdClass $std, ?string $verAplic = null): string
     {
-
-        $xDecPag = '';
         //apenas 55
         $this->checkModel($std);
         $verAplic = $this->resolveVerAplic($verAplic);
@@ -493,13 +492,12 @@ trait TraitEventsRTC
 
         /* @TODO acompanhar nos XSD pois está prevista alteração deste evento */
         /* xDecPag está definido na NT2026.011_v1.0 mas não existe no XSD */
-        $xDetPag = 'Declaro, para fins de apropriacao do credito presumido solicitado, relativo a operacao registrada '
+        $xDecPag = 'Declaro, para fins de apropriacao do credito presumido solicitado, relativo a operacao registrada '
             . 'no documento fiscal eletronico a que se refere este evento: I - ja ter efetuado o pagamento integral do '
             . 'valor da operacao ao fornecedor, nos termos do art. 126, paragrafo 5o, II, da Lei Complementar no 214, '
             . 'de 16 de janeiro de 2025; II - estar ciente de que a prestacao de declaracao falsa sujeita-me as '
             . 'penalidades administrativas e sancoes penais previstas na legislacao, sem prejuizo do estorno do '
             . 'credito indevidamente apropriado com os acrescimos legais.';
-
         $gcred = '';
         foreach ($std->itens as $item) {
             $bc = self::formatValue($item->vBC, 2);
@@ -526,9 +524,10 @@ trait TraitEventsRTC
                     . "</gCBSCredPres>";
                 $gcred .= $gcbs;
             }
-            if (!empty($std->xDecPag)) {
-                $gcred .= "<xDecPag>{$xDecPag}</xDecPag>";
-            }
+            /* @todo aguardando alteração no XSD para incluir xDecPag*/
+            //if (!empty($std->xDecPag)) {
+            //    $gcred .= "<xDecPag>{$xDecPag}</xDecPag>";
+            //}
             $gcred .= "</gCredPresOper>";
         }
         $tagAdic .= $gcred;
@@ -574,7 +573,7 @@ trait TraitEventsRTC
         foreach ($std->itens as $item) {
             $vCredPresIBS = self::formatValue($item->vCredPresIBS, 2);
             $vCredPresCBS = self::formatValue($item->vCredPresCBS, 2);
-            $tagAdic = "<gCredPresOper nItem=\"{$item->item}\">"
+            $tagAdic .= "<gCredPresOper nItem=\"{$item->item}\">"
                 . "<vCredPresIBS>{$vCredPresIBS}</vCredPresIBS>"
                 . "<vCredPresCBS>{$vCredPresCBS}</vCredPresCBS>"
                 . "</gCredPresOper>";
@@ -607,7 +606,7 @@ trait TraitEventsRTC
         //apenas 55
         $this->checkModel($std);
         $verAplic = $this->resolveVerAplic($verAplic);
-        $tpEvento = '211114';
+        $tpEvento = '211118';
         if (empty($std->cUF)) {
             $std->cUF = $this->cUF;
         }
@@ -620,7 +619,7 @@ trait TraitEventsRTC
         foreach ($std->itens as $item) {
             $vCredPresIBS = self::formatValue($item->vCredPresIBS, 2);
             $vCredPresCBS = self::formatValue($item->vCredPresCBS, 2);
-            $tagAdic = "<gCredPresOper nItem=\"{$item->item}\">"
+            $tagAdic .= "<gCredPresOper nItem=\"{$item->item}\">"
                 . "<vCredPresIBS>{$vCredPresIBS}</vCredPresIBS>"
                 . "<vCredPresCBS>{$vCredPresCBS}</vCredPresCBS>"
                 . "</gCredPresOper>";
@@ -668,9 +667,9 @@ trait TraitEventsRTC
             . "<verAplic>{$verAplic}</verAplic>";
         foreach ($std->itens as $item) {
             $vCredCBS = self::formatValue($item->vCredCBS, 2);
-            $tagAdic = "<gCredCBS nItem=\"{$item->item}\">"
+            $tagAdic .= "<gCreditoCBS nItem=\"{$item->item}\">"
                 . "<vCredCBS>{$vCredCBS}</vCredCBS>"
-                . "</gCredCBS>";
+                . "</gCreditoCBS>";
         }
         return $this->sefazEvento(
             'AN',
@@ -856,12 +855,12 @@ trait TraitEventsRTC
      * Observação: Evento substitutivo, não passível de cancelamento.
      * Exigido para nota de débito do tipo “09-Retorno por recusa parcial na entrega”.
      */
-    public function sefazAceiteCreditoNotaDebito(stdClass $std, ?string $verAplic): string
+    public function sefazAceiteCreditoNotaDebito(stdClass $std, ?string $verAplic = null): string
     {
         //apenas 55
         $this->checkModel($std);
         $verAplic = $this->resolveVerAplic($verAplic);
-        $tpEvento = '211130';
+        $tpEvento = '211134';
         if (empty($std->cUF)) {
             $std->cUF = $this->cUF;
         }
@@ -1250,7 +1249,7 @@ trait TraitEventsRTC
         //apenas 55
         $this->checkModel($std, [55]);
         $verAplic = $this->resolveVerAplic($verAplic);
-        $tpEvento = '211180';
+        $tpEvento = '211190';
         if (empty($std->cUF)) {
             $std->cUF = $this->cUF;
         }
@@ -1410,6 +1409,6 @@ trait TraitEventsRTC
         if ($numdec > 2 && $maxdec == 4) {
             return number_format((float) $value, 4, '.', '');
         }
-        return number_format((float) $value, 2, '.', '');
+        return number_format((float) $value, $maxdec, '.', '');
     }
 }
