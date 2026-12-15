@@ -1134,18 +1134,30 @@ class Tools extends ToolsCommon
             110300 => ['versao' => '1.00', 'nome' => 'envEvento'],
             112110 => ['versao' => '1.00', 'nome' => 'envEvento'],
             112120 => ['versao' => '1.00', 'nome' => 'envEvento'],
+            112124 => ['versao' => '1.00', 'nome' => 'envEvento'],
             112130 => ['versao' => '1.00', 'nome' => 'envEvento'],
             112140 => ['versao' => '1.00', 'nome' => 'envEvento'],
             112150 => ['versao' => '1.00', 'nome' => 'envEvento'],
+            112160 => ['versao' => '1.00', 'nome' => 'envEvento'],
             211110 => ['versao' => '1.00', 'nome' => 'envEvento'],
+            211114 => ['versao' => '1.00', 'nome' => 'envEvento'],
+            211118 => ['versao' => '1.00', 'nome' => 'envEvento'],
             211120 => ['versao' => '1.00', 'nome' => 'envEvento'],
+            211122 => ['versao' => '1.00', 'nome' => 'envEvento'],
+            211124 => ['versao' => '1.00', 'nome' => 'envEvento'],
             211128 => ['versao' => '1.00', 'nome' => 'envEvento'],
             211130 => ['versao' => '1.00', 'nome' => 'envEvento'],
+            211134 => ['versao' => '1.00', 'nome' => 'envEvento'],
             211140 => ['versao' => '1.00', 'nome' => 'envEvento'],
+            211144 => ['versao' => '1.00', 'nome' => 'envEvento'],
             211150 => ['versao' => '1.00', 'nome' => 'envEvento'],
+            211154 => ['versao' => '1.00', 'nome' => 'envEvento'],
+            211158 => ['versao' => '1.00', 'nome' => 'envEvento'],
+            211170 => ['versao' => '1.00', 'nome' => 'envEvento'],
+            211180 => ['versao' => '1.00', 'nome' => 'envEvento'],
+            211190 => ['versao' => '1.00', 'nome' => 'envEvento'],
             212110 => ['versao' => '1.00', 'nome' => 'envEvento'],
             212120 => ['versao' => '1.00', 'nome' => 'envEvento'],
-            211124 => ['versao' => '1.00', 'nome' => 'envEvento'],
         ];
         $verEvento = $this->urlVersion;
         if (!empty($eventos[$tpEvento])) {
@@ -1175,22 +1187,33 @@ class Tools extends ToolsCommon
                 [
                     self::EVT_CONCILIACAO,
                     self::EVT_CANCELA_CONCILIACAO,
+                    110001,
                     110300,
                     112110,
-                    211110,
-                    211120,
-                    211128,
-                    211130,
-                    211140,
-                    211150,
-                    212110,
-                    212120,
-                    110001,
                     112120,
-                    211124,
+                    112124,
                     112130,
                     112140,
                     112150,
+                    112160,
+                    211110,
+                    211114,
+                    211118,
+                    211120,
+                    211124,
+                    211128,
+                    211130,
+                    211134,
+                    211140,
+                    211144,
+                    211150,
+                    211154,
+                    211158,
+                    211170,
+                    211180,
+                    211190,
+                    212110,
+                    212120,
                     self::EVT_INSUCESSO_ENTREGA,
                     self::EVT_CANCELA_INSUCESSO_ENTREGA,
                 ]
@@ -1498,6 +1521,10 @@ class Tools extends ToolsCommon
                 $std->alias = 'envEvento';
                 $std->desc = 'Importação em ALC/ZFM não convertida em isenção';
                 break;
+            case 112124:
+                $std->alias = 'envEvento';
+                $std->desc = 'Declaração de tributo de bem não internalizado em área incentivada';
+                break;
             case 112130:
                 $std->alias = 'envEvento';
                 $std->desc = 'Perecimento, perda, roubo ou furto durante o transporte contratado pelo fornecedor';
@@ -1510,17 +1537,34 @@ class Tools extends ToolsCommon
                 $std->alias = 'envEvento';
                 $std->desc = 'Atualização da Data de Previsão de Entrega';
                 break;
-            case 211124:
+            case 112160:
                 $std->alias = 'envEvento';
-                $std->desc = 'Perecimento, perda, roubo ou furto durante o transporte contratado pelo adquirente';
+                $std->desc = 'Informação de Pagamento Antecipado';
                 break;
             case 211110:
                 $std->alias = 'envEvento';
                 $std->desc = 'Solicitação de Apropriação de crédito presumido';
                 break;
+            case 211114:
+                $std->alias = 'envEvento';
+                $std->desc = 'Solicitação de Estorno de Crédito presumido apropriado via nota';
+                break;
+            case 211118:
+                $std->alias = 'envEvento';
+                $std->desc = 'Solicitação de Estorno de Crédito presumido apropriado via evento';
+                break;
             case 211120:
                 $std->alias = 'envEvento';
                 $std->desc = 'Destinação de item para consumo pessoal';
+                break;
+            case 211122:
+                $std->alias = 'envEvento';
+                $std->desc = 'Solicitação de Apropriação de Crédito de CBS relativo a bens recebidos em devolução de '
+                    . 'vendas anteriores a janeiro/2027';
+                break;
+            case 211124:
+                $std->alias = 'envEvento';
+                $std->desc = 'Perecimento, perda, roubo ou furto durante o transporte contratado pelo adquirente';
                 break;
             case 211128:
                 $std->alias = 'envEvento';
@@ -1530,22 +1574,52 @@ class Tools extends ToolsCommon
                 $std->alias = 'envEvento';
                 $std->desc = 'Imobilização de Item';
                 break;
+            case 211134:
+                $std->alias = 'envEvento';
+                $std->desc = 'Aceite de crédito na apuração por emissão de nota de débito';
+                break;
             case 211140:
                 $std->alias = 'envEvento';
                 $std->desc = 'Solicitação de Apropriação de Crédito de Combustível';
+                break;
+            case 211144:
+                $std->alias = 'envEvento';
+                $std->desc = 'Solicitação de Estorno de Apropriação de Crédito de Combustível';
                 break;
             case 211150:
                 $std->alias = 'envEvento';
                 $std->desc = 'Solicitação de Apropriação de Crédito para bens e serviços que dependem de '
                     . 'atividade do adquirente';
                 break;
+            case 211154:
+                $std->alias = 'envEvento';
+                $std->desc = 'Solicitação de Estorno de Crédito para bens e serviços que dependem de atividade do '
+                    . 'adquirente (apropriado por solicitação)';
+                break;
+            case 211158:
+                $std->alias = 'envEvento';
+                $std->desc = 'Solicitação de Estorno de Crédito para bens e serviços que dependem de atividade do '
+                    . 'adquirente (apropriado automaticamente)';
+                break;
+            case 211170:
+                $std->alias = 'envEvento';
+                $std->desc = 'Declaração de IBS incidente sobre entrada de bem em área incentivada';
+                break;
+            case 211180:
+                $std->alias = 'envEvento';
+                $std->desc = 'Percentuais de participação na aquisição de consórcio';
+                break;
+            case 211190:
+                $std->alias = 'envEvento';
+                $std->desc = 'Solicitação de Estorno de Crédito (Genérico)';
+                break;
             case 212110:
                 $std->alias = 'envEvento';
-                $std->desc = 'Manifestação sobre Pedido de Transferência de Crédito de IBS em Operação de Sucessão';
+                $std->desc = 'Manifestação sobre Pedido de Transferência de Crédito de IBS em Operações de Sucessão';
                 break;
             case 212120:
                 $std->alias = 'envEvento';
-                $std->desc = 'Manifestação sobre Pedido de Transferência de Crédito de CBS em Operação de Sucessão';
+                $std->desc = 'Manifestação sobre Pedido de Transferência de Crédito de CBS em Operações de Sucessão';
                 break;
             default:
                 $msg = "O código do tipo de evento informado não corresponde a "

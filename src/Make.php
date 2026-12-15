@@ -48,7 +48,6 @@ final class Make
     use TraitTagInfNfe;
     use TraitTagIde;
     use TraitTagGCompraGov;
-    use TraitTagGPagAntecipado;
     use TraitTagEmit;
     use TraitTagRefs;
     use TraitTagDest;
