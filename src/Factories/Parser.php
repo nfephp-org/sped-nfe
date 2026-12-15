@@ -125,7 +125,6 @@ class Parser
     protected $baselayout;
     protected array $detExport = [];
     protected array $detExportInd = [];
-    protected array $BB02RefNFe = [];
 
     /**
      * Configure environment to correct NFe layout
@@ -358,24 +357,11 @@ class Parser
     }
 
     /**
-     * Grupo gPagAntecipado, NF-e de pagamento antecipado referenciada [BB02]
-     * BB02|refNFe|
-     */
-    protected function bb02Entity(stdClass $std): void
-    {
-        $this->BB02RefNFe[] = (string) $std->refNFe;
-    }
-
-    /**
      * Load fields for tag emit [C]
      * C|XNome|XFant|IE|IEST|IM|CNAE|CRT|
      */
     protected function cEntity(stdClass $std): void
     {
-        foreach ($this->BB02RefNFe as $refNFe) {
-            $this->make->taggPagAntecipado((object) ['refNFe' => $refNFe]);
-        }
-        $this->BB02RefNFe = [];
         $this->stdEmit = $std;
         $this->stdEmit->CNPJ = null;
         $this->stdEmit->CPF = null;

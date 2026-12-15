@@ -674,41 +674,6 @@ class TraitsCoverageTest extends TestCase
     }
 
     // ──────────────────────────────────────────────────────────────────────
-    //  TraitTagGPagAntecipado
-    // ──────────────────────────────────────────────────────────────────────
-
-    public function test_taggPagAntecipado_single(): void
-    {
-        $make = new Make('PL_010_V1.30');
-        $this->setupBaseTags($make);
-
-        $std = new stdClass();
-        $std->refNFe = '35170358716523000119550010000000301000000300';
-        $gc = $make->taggPagAntecipado($std);
-
-        $this->assertInstanceOf(\DOMElement::class, $gc);
-        $this->assertEquals('gPagAntecipado', $gc->tagName);
-        $this->assertEquals(
-            '35170358716523000119550010000000301000000300',
-            $gc->getElementsByTagName('refNFe')->item(0)->nodeValue
-        );
-    }
-
-    public function test_taggPagAntecipado_multiple(): void
-    {
-        $make = new Make('PL_010_V1.30');
-        $this->setupBaseTags($make);
-
-        $std = [
-            'refNFe' => '34567890123456789012345678901234567890123456'
-        ];
-        $gc = $make->taggPagAntecipado((object) $std);
-
-        $this->assertInstanceOf(\DOMElement::class, $gc);
-        $this->assertEquals(1, $gc->getElementsByTagName('refNFe')->length);
-    }
-
-    // ──────────────────────────────────────────────────────────────────────
     //  TraitTagPgtoVinc — NT 2026.006 (gPgtoVinc / gPgto)
     // ──────────────────────────────────────────────────────────────────────
 
@@ -1225,11 +1190,11 @@ class TraitsCoverageTest extends TestCase
             'item' => 1,
             'vBC' => 100.00,
             'cCredPres' => '01',
-            'gIBS' => (object) [
+            'gIBSCredPres' => (object) [
                 'pCredPres' => 2.5000,
                 'vCredPres' => 2.50,
             ],
-            'gCBS' => (object) [
+            'gCBSCredPres' => (object) [
                 'pCredPres' => 3.5000,
                 'vCredPres' => 3.50,
             ],
@@ -1273,36 +1238,6 @@ class TraitsCoverageTest extends TestCase
         $this->assertStringContainsString('<gCredPresOper nItem="1">', $request);
         $this->assertStringNotContainsString('<gIBSCredPres>', $request);
         $this->assertStringNotContainsString('<gCBSCredPres>', $request);
-    }
-
-    public function test_sefazDestinoConsumoPessoal(): void
-    {
-        $tools = $this->getTools();
-
-        $itens = [];
-        $itens[] = (object) [
-            'item' => 1,
-            'vIBS' => 10.00,
-            'vCBS' => 10.00,
-            'quantidade' => 10,
-            'unidade' => 'PC',
-            'chave' => $this->makeChaveNFe55(),
-            'nItem' => 1,
-        ];
-
-        $std = new stdClass();
-        $std->chNFe = $this->makeChaveNFe55();
-        $std->nSeqEvento = 1;
-        $std->tpAutor = 2;
-        $std->itens = $itens;
-        $tools->sefazDestinoConsumoPessoal($std);
-        $request = $tools->getRequest();
-
-        $this->assertStringContainsString('<tpEvento>211120</tpEvento>', $request);
-        $this->assertStringContainsString('<gConsumo nItem="1">', $request);
-        $this->assertStringContainsString('<qConsumo>', $request);
-        $this->assertStringContainsString('<uConsumo>PC</uConsumo>', $request);
-        $this->assertStringContainsString('<DFeReferenciado>', $request);
     }
 
     public function test_sefazAceiteDebito(): void
@@ -1433,13 +1368,13 @@ class TraitsCoverageTest extends TestCase
         $std = new stdClass();
         $std->chNFe = $this->makeChaveNFe55();
         $std->nSeqEvento = 1;
-        $std->tpEventoAut = '112110';
+        $std->tpEventoAut = '112130';
         $std->nProtEvento = '135260000000001';
         $tools->sefazCancelaEvento($std);
         $request = $tools->getRequest();
 
         $this->assertStringContainsString('<tpEvento>110001</tpEvento>', $request);
-        $this->assertStringContainsString('<tpEventoAut>112110</tpEventoAut>', $request);
+        $this->assertStringContainsString('<tpEventoAut>112130</tpEventoAut>', $request);
         $this->assertStringContainsString('<nProtEvento>135260000000001</nProtEvento>', $request);
     }
 
@@ -1539,7 +1474,7 @@ class TraitsCoverageTest extends TestCase
         $std->chNFe = $this->makeChaveNFe55();
         $std->nSeqEvento = 1;
         $std->itens = $itens;
-        $tools->sefazFornecimentoNaoRealizado($std);
+        $tools->sefazFornecimentoNaoRealizadoPagAntecipado($std);
         $request = $tools->getRequest();
 
         $this->assertStringContainsString('<tpEvento>112140</tpEvento>', $request);
@@ -1555,7 +1490,7 @@ class TraitsCoverageTest extends TestCase
         $std = new stdClass();
         $std->chNFe = $this->makeChaveNFe55();
         $std->nSeqEvento = 1;
-        $std->data_prevista = '2026-06-15';
+        $std->dPrevEntrega = '2026-06-15';
         $tools->sefazAtualizacaoDataEntrega($std);
         $request = $tools->getRequest();
 

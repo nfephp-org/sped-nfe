@@ -530,8 +530,6 @@ class ParserTest extends TestCase
         $txt = file_get_contents($this->fixturesPath . 'nfe_4.00_local_v13_ibscbs.txt');
         $insert = [
             'B31' => [
-                'BB02|35180825028332000105550010000005081000005061|',
-                'BB02|35180825028332000105550010000005091000005062|',
                 'BB05|35180825028332000105550010000005081000005061|',
             ],
             'I' => ['LA|210203001|GLP|60.0000|20.0000|20.0000|0.00|||SP|', 'LA18|0|35|100.0000|'],
@@ -572,7 +570,7 @@ class ParserTest extends TestCase
             $this->assertStringContainsString("<$tag", $xml, "Tag $tag ausente no XML");
         }
         $nfe = new \SimpleXMLElement($xml);
-        $this->assertCount(2, $nfe->infNFe->ide->gPagAntecipado->refNFe);
+        $this->assertFalse(isset($nfe->infNFe->ide->gPagAntecipado));
         // UB120 gera gCredPresOper (antes chamava taggEstornoCred por engano)
         $this->assertMatchesRegularExpression(
             '#<gCredPresOper><vBCCredPres>100.00</vBCCredPres><cCredPres>1</cCredPres>#',

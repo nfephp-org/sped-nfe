@@ -1,7 +1,7 @@
 # Eventos RTC
 
-- Conforme NT 2025.002 v1.20 
-- 14 novos eventos de NFe
+- Conforme NT 2025.002_v1.20 
+- Conforme NT 2026.011_v1.0
 
 
 ## 2.3 - Evento: Informação de efetivo pagamento integral para liberar crédito presumido do adquirente
@@ -329,7 +329,7 @@
 > Código do Tipo de Evento: 211118\
 > Observação: Evento incremental, não passível de cancelamento.
 
-### ............ Método sefazSolicitacaoEstornCredPresEvento()
+### ............ Método sefazSolicitacaoEstornoCredPresEvento()
 
 ```php
     //NOTA: SEM XSD não é possivel validar estrutura do XML
@@ -352,7 +352,7 @@
     $std->chNFe = '35250530057049000141550010000280181030656857';
     $std->nSeqEvento = 1;  //opcional DEFAULT = 1
     $std->itens = $itens;
-    $tools->sefazSolicitacaoEstornCredPresEvento($std) 
+    $tools->sefazSolicitacaoEstornoCredPresEvento($std)
 ```
 
 ## 2.13. Evento: Solicitação de Apropriação de Crédito de CBS relativo a bens recebidos em devolução de vendas anteriores a janeiro/2027
@@ -850,59 +850,21 @@
 ```
 
 
-## Evento: Destinação de item para consumo pessoal
-> Função: Permitir ao adquirente informar quando uma aquisição for destinada para o consumo de pessoa física, hipótese em que não haverá direito à
-apropriação de crédito. Evento a ser registrado após a emissão da nota de bens destinados para uso e consumo pessoal.
-Uma mesma NFe de aquisição pode receber vários Eventos desse tipo, com nSeqEvento diferentes (eventos cumulativos).\
-Modelo: NF-e modelo 55\
-Autor do Evento: Destinatário da NF-e\
-Código do Tipo de Evento: 211120
-
-### Método sefazDestinoConsumoPessoal()
-
-```php
-    
-    $itens = []; //de 1 até 990 itens
-    $itens[] = [
-        'item' => 1,
-        'vIBS' => 10.00,
-        'vCBS' => 10.00,
-        'quantidade' => 10.0000,
-        'unidade' => 'PC',
-        'chave' => '35250530057049000141550010000280181030656857',
-        'nItem' => 1
-    ];
-    $itens[] = [
-        'item' => 2,
-        'vIBS' => 123.45,
-        'vCBS' => 45.76,
-        'quantidade' => 1.0000,
-        'unidade' => 'PC',
-        'chave' => '35250530057049000141550010000280181030656857',
-        'nItem' => 2
-    ];
-    $std = new stdClass();
-    $std->chNFe = '35250530057049000141550010000280181030656857'; //OBRIGATÓRIO
-    $std->tpAutor = 2; //OBRIGATÓRIO
-    //Caso NF-e de Importação, informar 1-Empresa Emitente, nos demais casos 2-Empresa destinatária.
-    //$std->nSeqEvento = 1; //opcional DEFAULT = 1
-    $std->itens = json_decode(json_encode($itens));
-    
-    $response = $tools->sefazDestinoConsumoPessoal($std);
-```
-
-
-
-
-
-
+## (EXCLUIDO) Evento: Destinação de item para consumo pessoal (EXCLUIDO)
+> Função: Permitir ao adquirente informar quando uma aquisição for destinada para o consumo de pessoa física, hipótese
+> em que não haverá direito à apropriação de crédito. Evento a ser registrado após a emissão da nota de bens destinados
+> para uso e consumo pessoal. 
+> Uma mesma NFe de aquisição pode receber vários Eventos desse tipo, com nSeqEvento diferentes (eventos cumulativos).\
+> Modelo: NF-e modelo 55\
+> Autor do Evento: Destinatário da NF-e\
+> Código do Tipo de Evento: 211120
 
 
 ## Evento: Cancelamento de Evento
 > Função: Permitir que o autor de um Evento já autorizado possa proceder o seu cancelamento.\
-Modelo: NF-e modelo 55\
-Autor do Evento: O mesmo Autor do Evento que está sendo cancelado.\
-Tipo de Evento (Código - Descrição): 110001 - Cancelamento de Evento
+> Modelo: NF-e modelo 55\
+> Autor do Evento: O mesmo Autor do Evento que está sendo cancelado.\
+> Tipo de Evento (Código - Descrição): 110001 - Cancelamento de Evento
 
 ### Método sefazCancelaEvento()
 

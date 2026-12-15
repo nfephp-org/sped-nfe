@@ -15,6 +15,101 @@ use stdClass;
  */
 trait TraitEventsRTC
 {
+    /**
+     * 2.1 - Evento: Cancelamento de Evento
+     * Permitir que o autor de um Evento já autorizado possa proceder o seu cancelamento.
+     * Modelo: NF-e modelo 55/65, Autor do Evento: O mesmo Autor do Evento que está sendo cancelado.
+     * Tipo de Evento (Código - Descrição): 110001 - Cancelamento de Evento
+     * @param stdClass $std
+     * @param string|null $verAplic
+     * @return string
+     */
+    public function sefazCancelaEvento(stdClass $std, ?string $verAplic = null): string
+    {
+        $this->checkModel($std, [55, 65]);
+        $verAplic = $this->resolveVerAplic($verAplic);
+        $tpEvento = '110001';
+        if (empty($std->cUF)) {
+            $std->cUF = $this->cUF;
+        }
+        if (empty($std->tpAutor)) {
+            $std->tpAutor = 1;
+        }
+        $allowed = [
+            "112120",
+            "112124",
+            "112130",
+            "112140",
+            "112160",
+            "211122",
+            "211124",
+            "211130",
+            "211158",
+            "211170",
+            "211190",
+        ];
+        if (!in_array($std->tpEventoAut, $allowed)) {
+            throw new InvalidArgumentException(
+                "Não é permitido o cancelamento do evento tpEventoAut = {$std->tpEventoAut}"
+            );
+        }
+        $tagAdic = "<cOrgaoAutor>{$std->cUF}</cOrgaoAutor>"
+            . "<verAplic>{$verAplic}</verAplic>"
+            . "<tpEventoAut>{$std->tpEventoAut}</tpEventoAut>"
+            . "<nProtEvento>{$std->nProtEvento}</nProtEvento>";
+        return $this->sefazEvento(
+            'SVRS',
+            $std->chNFe,
+            $tpEvento,
+            $std->nSeqEvento ?? 1,
+            $tagAdic,
+            null,
+            null
+        );
+    }
+
+    /**
+     * 2.2 - Evento: Evento de Vinculação da Transação de Pagamento no DF-e (NT 2026.006)
+     * Este Evento deverá ser gerado pelo emitente do DF-e sempre que se desejar vincular uma ou mais transações
+     * financeiras a um documento fiscal previamente autorizado. Obs.: É possível que a transação financeira vinculada
+     * esteja em situação iniciada, ainda pendente de pagamento e/ou liquidação (ex. boleto emitido
+     * ou QR code Pix gerado). Múltiplas vinculações usam nSeqEvento distintos (XSD e110300: 1 gPgto por evento).
+     * Modelo: NF-e modelo 55/65, Autor: Emitente da NFe/NFCe, Código do Tipo de Evento:110300
+     * descEvento: "Vinculação Pagamento"
+     */
+    public function sefazVinculoPagamento(stdClass $std, ?string $verAplic = null): string
+    {
+        $this->checkModel($std, [55, 65]);
+        $verAplic = $this->resolveVerAplic($verAplic);
+        $tpEvento = '110300';
+        if (empty($std->cUF)) {
+            $std->cUF = $this->cUF;
+        }
+        if (empty($std->tpAutor)) {
+            $std->tpAutor = 1;
+        }
+        $cnpjReceb = $std->CNPJReceb ?? $std->cnpjRecebedor ?? '';
+        $cnpjBasePsp = $std->CNPJBasePSP ?? $std->cnpjBasePSP ?? '';
+        $idTransacao = htmlspecialchars((string) $std->idTransacao, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+        $tagAdic = "<cOrgaoAutor>{$std->cUF}</cOrgaoAutor>"
+            . "<tpAutor>{$std->tpAutor}</tpAutor>"  //1=Empresa Emitente
+            . "<verAplic>{$verAplic}</verAplic>"
+            . "<nProt>{$std->nProt}</nProt>"
+            . '<gPgto idTransacao="' . $idTransacao . '">'
+            . "<tpMeioPgto>{$std->tpMeioPgto}</tpMeioPgto>"
+            . "<CNPJReceb>{$cnpjReceb}</CNPJReceb>"
+            . "<CNPJBasePSP>{$cnpjBasePsp}</CNPJBasePSP>"
+            . "</gPgto>";
+        return $this->sefazEvento(
+            'SVRS',
+            $std->chNFe,
+            $tpEvento,
+            $std->nSeqEvento ?? 1,
+            $tagAdic,
+            null,
+            null
+        );
+    }
 
     /**
      * 2.3 - Evento: Informação de efetivo pagamento integral para liberar crédito presumido do adquirente
@@ -285,9 +380,10 @@ trait TraitEventsRTC
 
     /**
      * 2.8. Evento: Atualização da Data de Previsão de Entrega
-     * Função: Permitir ao fornecedor atualizar a data da previsão de entrega ou disponibilização do bem ao adquirente, de forma a remover o débito do
-     * mês em que foi previsto inicialmente. A data de previsão de entrega será desconsiderada caso o débito já tenha sido lançado na apuração assistida,
-     * ou seja, caso a data informada seja posterior a uma data de previsão já vencida.
+     * Função: Permitir ao fornecedor atualizar a data da previsão de entrega ou disponibilização do bem ao adquirente,
+     * de forma a remover o débito do mês em que foi previsto inicialmente. A data de previsão de entrega será
+     * desconsiderada caso o débito já tenha sido lançado na apuração assistida, ou seja, caso a data informada seja
+     * posterior a uma data de previsão já vencida.
      * Modelo: NF-e modelo 55
      * Autor do Evento: Emitente da NF-e
      * Código do Tipo de Evento: 112150
@@ -368,22 +464,6 @@ trait TraitEventsRTC
      * Autor do Evento: Emitente (se tpNF=”0-Entrada”) ou Destinatário (se tpNF=”1-Saída”) da NF-e
      * Modelo: NF-e modelo 55
      * Código do Tipo de Evento: 211110
-     *
-     * $itens = [];
-     * $itens[1] = [
-     *      'item' => 1,
-     *      'vBC' => 100.00,
-     *      'cCredPres' => '01',
-     *      'gIBSCredPres' => [
-     *          'pCredPres' => 2.5000,
-     *          'vCredPres' => 2.50
-     *      ],
-     *      'gCBSCredPres' => [
-     *          'pCredPres' => 2.5000,
-     *          'vCredPres' => 2.50
-     *      ]
-     * ];
-     *
      * $std = new stdClass();
      * $std->chNFe = '12345678901234567890123456789012345678901234';
      * $std->nSeqEvento = 1;
@@ -429,7 +509,7 @@ trait TraitEventsRTC
             if (!empty($item->gIBSCredPres)) {
                 $g = $item->gIBSCredPres;
                 $pc = self::formatValue($g->pCredPres, 4);
-                $vc = self::formatValue($g->vCredPres, 2, '.', '');
+                $vc = self::formatValue($g->vCredPres, 2);
                 $gibs = "<gIBSCredPres>"
                     . "<pCredPres>{$pc}</pCredPres>"
                     . "<vCredPres>{$vc}</vCredPres>"
@@ -492,7 +572,6 @@ trait TraitEventsRTC
             . "<tpAutor>{$std->tpAutor}</tpAutor>"
             . "<verAplic>{$verAplic}</verAplic>";
         foreach ($std->itens as $item) {
-
             $vCredPresIBS = self::formatValue($item->vCredPresIBS, 2);
             $vCredPresCBS = self::formatValue($item->vCredPresCBS, 2);
             $tagAdic = "<gCredPresOper nItem=\"{$item->item}\">"
@@ -1271,148 +1350,6 @@ trait TraitEventsRTC
     }
 
     /**
-     * Evento: Evento de Vinculação da Transação de Pagamento no DF-e (NT 2026.006)
-     * Este Evento deverá ser gerado pelo emitente do DF-e sempre que se desejar vincular uma ou mais transações
-     * financeiras a um documento fiscal previamente autorizado. Obs.: É possível que a transação financeira vinculada
-     * esteja em situação iniciada, ainda pendente de pagamento e/ou liquidação (ex. boleto emitido
-     * ou QR code Pix gerado). Múltiplas vinculações usam nSeqEvento distintos (XSD e110300: 1 gPgto por evento).
-     * Modelo: NF-e modelo 55/65, Autor: Emitente da NFe/NFCe, Código do Tipo de Evento:110300
-     * descEvento: "Vinculação Pagamento"
-     * $std = (object) [
-     *     'chNFe' => '12345678901234567890123456789012345678901234', //OBRIGATÓRIO
-     *     'nProt' => '135260832643924', // protocolo de autorização
-     *     'nSeqEvento' => 1, // opcional, default 1
-     *     'idTransacao' => 'ACBS222000', // OBRIGATÓRIO atributo, 2 a 35 caracteres
-     *     'tpMeioPgto' => '15', // OBRIGATÓRIO — IT DFe 2026.001 (2 dígitos)
-     *     'cnpjRecebedor' => '05730928000145', // ou CNPJReceb
-     *     'cnpjBasePSP' => '00000000', // ou CNPJBasePSP (CNPJ base 8 dígitos)
-     * ]
-     */
-    public function sefazVinculoPagamento(stdClass $std, ?string $verAplic = null): string
-    {
-        $this->checkModel($std, [55, 65]);
-        $verAplic = $this->resolveVerAplic($verAplic);
-        $tpEvento = '110300';
-        $cnpjReceb = $std->CNPJReceb ?? $std->cnpjRecebedor ?? '';
-        $cnpjBasePsp = $std->CNPJBasePSP ?? $std->cnpjBasePSP ?? '';
-        $idTransacao = htmlspecialchars((string) $std->idTransacao, ENT_XML1 | ENT_QUOTES, 'UTF-8');
-        $tagAdic = "<cOrgaoAutor>{$this->cUF}</cOrgaoAutor>"
-            . "<tpAutor>1</tpAutor>"  //1=Empresa Emitente
-            . "<verAplic>{$verAplic}</verAplic>"
-            . "<nProt>{$std->nProt}</nProt>"
-            . '<gPgto idTransacao="' . $idTransacao . '">'
-            . "<tpMeioPgto>{$std->tpMeioPgto}</tpMeioPgto>"
-            . "<CNPJReceb>{$cnpjReceb}</CNPJReceb>"
-            . "<CNPJBasePSP>{$cnpjBasePsp}</CNPJBasePSP>"
-            . "</gPgto>";
-
-        return $this->sefazEvento(
-            'SVRS',
-            $std->chNFe,
-            $tpEvento,
-            $std->nSeqEvento ?? 1,
-            $tagAdic,
-            null,
-            null
-        );
-    }
-
-    /**
-     * Evento: Destinação de item para consumo pessoal
-     * Permitir ao adquirente informar quando uma aquisição for destinada para o consumo de pessoa física,
-     * hipótese em que não haverá direito à apropriação de crédito.
-     * Evento a ser registrado após a emissão da nota de bens destinados para uso e consumo pessoal.
-     * Uma mesma NFe de aquisição pode receber vários Eventos desse tipo, com nSeqEvento diferentes
-     * (eventos cumulativos).
-     * Modelo: NF-e modelo 55, Autor do Evento: Destinatário da NF-e, Código do Tipo de Evento: 211120
-     * tpAutor => Caso NF-e de Importação, informar 1-Empresa Emitente, nos demais casos 2-Empresa destinatária.
-     *
-     * $itens[1] = (object) [
-     *      'item' => 1,
-     *      'vIBS' => 10.00,
-     *      'vCBS' => 10.00,
-     *      'quantidade' => 10,
-     *      'unidade' => 'PC'
-     *      'chave' => '12345678901234567890123456789012345678901234',
-     *      'nItem' => 1
-     *  ];
-     *
-     *  $std = new stdClass;
-     *  $std->chNFe = '12345678901234567890123456789012345678901234'; //OBRIGATÓRIO
-     *  $std->nSeqEvento = 1; //opcional DEFAULT = 1
-     *
-     * @param stdClass $std
-     * @param string|null $verAplic
-     * @return string
-     */
-    public function sefazDestinoConsumoPessoal(stdClass $std, ?string $verAplic = null): string
-    {
-        //apenas 55
-        $this->checkModel($std);
-        $verAplic = $this->resolveVerAplic($verAplic);
-        $tpEvento = '211120';
-        $tagAdic = "<cOrgaoAutor>{$this->cUF}</cOrgaoAutor>"
-            . "<tpAutor>{$std->tpAutor}</tpAutor>"
-            . "<verAplic>{$verAplic}</verAplic>";
-        foreach ($std->itens as $item) {
-            $vi = number_format($item->vIBS, 2, '.', '');
-            $vc = number_format($item->vCBS, 2, '.', '');
-            $qt = number_format($item->quantidade, 4, '.', '');
-            $gc = "<gConsumo nItem=\"{$item->item}\">"
-                . "<vIBS>{$vi}</vIBS>"
-                . "<vCBS>{$vc}</vCBS>"
-                . "<gControleEstoque>"
-                . "<qConsumo>{$qt}</qConsumo>"
-                . "<uConsumo>{$item->unidade}</uConsumo>"
-                . "</gControleEstoque>"
-                . "<DFeReferenciado>"
-                . "<chaveAcesso>{$item->chave}</chaveAcesso>"
-                . "<nItem>{$item->nItem}</nItem>"
-                . "</DFeReferenciado>"
-                . "</gConsumo>";
-            $tagAdic .= $gc;
-        }
-        return $this->sefazEvento(
-            'SVRS',
-            $std->chNFe,
-            $tpEvento,
-            $std->nSeqEvento ?? 1,
-            $tagAdic,
-            null,
-            null
-        );
-    }
-
-    /**
-     * Evento: Cancelamento de Evento
-     * Permitir que o autor de um Evento já autorizado possa proceder o seu cancelamento.
-     * Modelo: NF-e modelo 55/65, Autor do Evento: O mesmo Autor do Evento que está sendo cancelado.
-     * Tipo de Evento (Código - Descrição): 110001 - Cancelamento de Evento
-     * @param stdClass $std
-     * @param string|null $verAplic
-     * @return string
-     */
-    public function sefazCancelaEvento(stdClass $std, ?string $verAplic = null): string
-    {
-        $this->checkModel($std, [55, 65]);
-        $verAplic = $this->resolveVerAplic($verAplic);
-        $tpEvento = '110001';
-        $tagAdic = "<cOrgaoAutor>{$this->cUF}</cOrgaoAutor>"
-            . "<verAplic>{$verAplic}</verAplic>"
-            . "<tpEventoAut>{$std->tpEventoAut}</tpEventoAut>"
-            . "<nProtEvento>{$std->nProtEvento}</nProtEvento>";
-        return $this->sefazEvento(
-            'SVRS',
-            $std->chNFe,
-            $tpEvento,
-            $std->nSeqEvento ?? 1,
-            $tagAdic,
-            null,
-            null
-        );
-    }
-
-    /**
      * Somente aceitar modelos permitidos, por padrão apenas 55
      * @param stdClass $std
      * @param array $allowedModels
@@ -1449,7 +1386,16 @@ trait TraitEventsRTC
         return !empty($this->verAplic) ? $this->verAplic : '4.00';
     }
 
-
+    /**
+     * Formata um valor numérico como string decimal, retornando null quando o valor for nulo ou não numérico.
+     * Quando o valor possuir mais de duas casas decimais e o limite máximo informado for 4, formata com quatro
+     * casas decimais.
+     * Nos demais casos, formata com duas casas decimais.
+     *
+     * @param mixed $value Valor a ser formatado.
+     * @param int $maxdec Número máximo de casas decimais permitido para a formatação.
+     * @return string|null Valor formatado como string decimal ou null quando o valor for nulo ou inválido.
+     */
     protected static function formatValue($value = null, int $maxdec = 2): ?string
     {
         if (is_null($value)) {
