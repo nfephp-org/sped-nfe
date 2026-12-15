@@ -512,13 +512,16 @@ trait TraitTagDetOptions
             false,
             "$identificador Tipo da Identificação do Produto"
         );
-        $this->dom->addChild(
-            $idp,
-            "cIdentProd",
-            $std->cIdentProd,
-            false,
-            "$identificador Código de Identificação do Produto"
-        );
+        $codigos = is_array($std->cIdentProd) ? $std->cIdentProd : array($std->cIdentProd);
+        foreach ($codigos as $cIdentProd) {
+            $this->dom->addChild(
+                $idp,
+                "cIdentProd",
+                $cIdentProd,
+                false,
+                "$identificador Código de Identificação do Produto"
+            );
+        }
         $this->dom->addChild(
             $idp,
             "indAutomotor",

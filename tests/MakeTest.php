@@ -1019,6 +1019,27 @@ class MakeTest extends TestCase
         $this->validarCriacaoTag2($std, $element, 'rastro');
     }
 
+    public function test_tagIdentProd_multiplos_cIdentProd(): void
+    {
+        $make = new Make('PL_010i');
+        $std = new \stdClass();
+        $std->item = 1;
+        $std->tpIdentProd = '04';
+        $std->cIdentProd = [
+            '111111111111111',
+            '222222222222222',
+        ];
+        $std->indAutomotor = '0';
+
+        $element = $make->tagIdentProd($std);
+
+        $this->assertInstanceOf(\DOMElement::class, $element);
+        $this->assertEquals('identProd', $element->nodeName);
+        $this->assertSame(2, $element->getElementsByTagName('cIdentProd')->length);
+        $this->assertEquals('111111111111111', $element->getElementsByTagName('cIdentProd')->item(0)->nodeValue);
+        $this->assertEquals('222222222222222', $element->getElementsByTagName('cIdentProd')->item(1)->nodeValue);
+    }
+
     public function test_tagICMSUFDest(): void
     {
         $std = new \stdClass();
