@@ -1245,7 +1245,7 @@ trait TraitEventsRTC
      * @param string|null $verAplic
      * @return string
      */
-    public function sefazSolEstonoCreditoGenerico(stdClass $std, string $verAplic = null): string
+    public function sefazSolEstonoCreditoGenerico(stdClass $std, ?string $verAplic = null): string
     {
         //apenas 55
         $this->checkModel($std, [55]);
