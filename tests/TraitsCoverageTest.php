@@ -23,7 +23,7 @@ class TraitsCoverageTest extends TestCase
     /**
      * Helper: set up infNFe + ide + emit + enderEmit so getXML() can render
      */
-    protected function setupBaseTags(?Make $make = null): Make
+    protected function setupBaseTags(?Make $make = null, string $dhEmi = '2026-01-15T10:00:00-03:00'): Make
     {
         $m = $make ?? $this->make;
 
@@ -39,8 +39,8 @@ class TraitsCoverageTest extends TestCase
         $std->mod = '55';
         $std->serie = '1';
         $std->nNF = '1';
-        $std->dhEmi = '2026-01-15T10:00:00-03:00';
-        $std->dhSaiEnt = '2026-01-15T10:00:00-03:00';
+        $std->dhEmi = $dhEmi;
+        $std->dhSaiEnt = $dhEmi;
         $std->tpNF = '1';
         $std->idDest = '1';
         $std->cMunFG = '3550308';
@@ -1651,6 +1651,60 @@ class TraitsCoverageTest extends TestCase
         $this->assertStringContainsString('<vItem>90.00</vItem>', $xml);
         $this->assertStringContainsString('<vNF>90.00</vNF>', $xml);
         $this->assertStringContainsString('<vNFTot>90.00</vNFTot>', $xml);
+    }
+
+    public static function anoEmissaoMetodoCalculoProvider(): array
+    {
+        return [
+            '2026 metodo V1' => ['2026-12-31T10:00:00-03:00', Make::METHOD_CALCULATION_V1, '100.00'],
+            '2026 metodo V2' => ['2026-12-31T10:00:00-03:00', Make::METHOD_CALCULATION_V2, '100.00'],
+            '2027 metodo V1' => ['2027-01-04T10:00:00-03:00', Make::METHOD_CALCULATION_V1, '101.00'],
+            '2027 metodo V2' => ['2027-01-04T10:00:00-03:00', Make::METHOD_CALCULATION_V2, '101.00'],
+        ];
+    }
+
+    /**
+     * IBS, CBS e IS compõem o vItem/vNFTot a partir de 2027 pela data de emissão (dhEmi), não pela data do servidor
+     * @dataProvider anoEmissaoMetodoCalculoProvider
+     */
+    public function test_getXML_vItem_soma_IBSCBS_pelo_ano_da_emissao(
+        string $dhEmi,
+        int $metodo,
+        string $esperado
+    ): void {
+        $make = new Make('PL_010_V1.30');
+        $make->setCalculationMethod($metodo);
+        $this->setupBaseTags($make, $dhEmi);
+        $this->addProduct(1, $make);
+
+        $std = new stdClass();
+        $std->item = 1;
+        $std->orig = '0';
+        $std->CST = '41';
+        $make->tagICMS($std);
+
+        $std = new stdClass();
+        $std->item = 1;
+        $std->CST = '000';
+        $std->cClassTrib = '000001';
+        $std->vBC = '100.00';
+        $std->gIBSUF_pIBSUF = '0.1000';
+        $std->gIBSUF_vIBSUF = '0.10';
+        $std->gIBSMun_pIBSMun = '0.0000';
+        $std->gIBSMun_vIBSMun = '0.00';
+        $std->gCBS_pCBS = '0.9000';
+        $std->gCBS_vCBS = '0.90';
+        $make->tagIBSCBS($std);
+
+        $std = new stdClass();
+        $std->item = 1;
+        $make->tagimposto($std);
+
+        $this->addPayment($make);
+
+        $xml = $make->getXML();
+        $this->assertStringContainsString('<vItem>' . $esperado . '</vItem>', $xml);
+        $this->assertStringContainsString('<vNFTot>' . $esperado . '</vNFTot>', $xml);
     }
 
     // ──────────────────────────────────────────────────────────────────────
