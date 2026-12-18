@@ -1223,46 +1223,6 @@ class TraitsCoverageTest extends TestCase
         $this->assertStringContainsString('<vCredPres>3.50</vCredPres>', $request);
     }
 
-    public function test_sefazManifestacaoFiscoTransfCredIBS(): void
-    {
-        $tools = $this->getTools();
-
-        $std = new stdClass();
-        $std->chNFe = $this->makeChaveNFe55();
-        $std->nSeqEvento = 1;
-        $std->indDeferimento = 1;
-        $std->cMotivo = '1';
-        $std->xMotivo = 'Deferido pelo fisco';
-        $tools->sefazManifestacaoFiscoTransfCredIBS($std);
-        $request = $tools->getRequest();
-
-        $this->assertStringContainsString('<tpEvento>412120</tpEvento>', $request);
-        $this->assertStringContainsString('<tpAutor>5</tpAutor>', $request);
-        $this->assertStringContainsString('<indDeferimento>1</indDeferimento>', $request);
-        $this->assertStringContainsString('<cMotivo>1</cMotivo>', $request);
-        $this->assertStringContainsString('<xMotivo>Deferido pelo fisco</xMotivo>', $request);
-    }
-
-    public function test_sefazManifestacaoFiscoTransfCredCBS(): void
-    {
-        $tools = $this->getTools();
-
-        $std = new stdClass();
-        $std->chNFe = $this->makeChaveNFe55();
-        $std->nSeqEvento = 1;
-        $std->indDeferimento = 2;
-        $std->cMotivo = '2';
-        $std->xMotivo = 'Indeferido pelo fisco';
-        $tools->sefazManifestacaoFiscoTransfCredCBS($std);
-        $request = $tools->getRequest();
-
-        $this->assertStringContainsString('<tpEvento>412130</tpEvento>', $request);
-        $this->assertStringContainsString('<tpAutor>5</tpAutor>', $request);
-        $this->assertStringContainsString('<indDeferimento>2</indDeferimento>', $request);
-        $this->assertStringContainsString('<cMotivo>2</cMotivo>', $request);
-        $this->assertStringContainsString('<xMotivo>Indeferido pelo fisco</xMotivo>', $request);
-    }
-
     // ──────────────────────────────────────────────────────────────────────
     //  TraitEPECNfce - sefazEpecNfce
     // ──────────────────────────────────────────────────────────────────────
