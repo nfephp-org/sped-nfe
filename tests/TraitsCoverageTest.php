@@ -200,6 +200,35 @@ class TraitsCoverageTest extends TestCase
         $this->assertInstanceOf(\DOMElement::class, $issqn);
     }
 
+    public function test_tagISSQN_moves_vProd_to_vServ_when_indTot_is_one(): void
+    {
+        $this->setupBaseTags();
+        $this->addProduct();
+        $this->assertSame(100.0, (float) $this->make->stdTot->vProd);
+
+        $std = new stdClass();
+        $std->item = 1;
+        $std->vTotTrib = '0';
+        $this->make->tagimposto($std);
+
+        $std = new stdClass();
+        $std->item = 1;
+        $std->vBC = 100.00;
+        $std->vAliq = 5.0000;
+        $std->vISSQN = 5.00;
+        $std->cMunFG = '3550308';
+        $std->cListServ = '1401';
+        $std->indISS = '1';
+        $std->indIncentivo = '2';
+        $this->make->tagISSQN($std);
+
+        $prop = new \ReflectionProperty($this->make, 'stdISSQNTot');
+        $prop->setAccessible(true);
+        $stdISSQNTot = $prop->getValue($this->make);
+        $this->assertSame(0.0, (float) $this->make->stdTot->vProd);
+        $this->assertSame(100.0, (float) $stdISSQNTot->vServ);
+    }
+
     public function test_tagISSQN_optional_fields_null(): void
     {
         $this->setupBaseTags();
