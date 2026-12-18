@@ -106,7 +106,7 @@ trait TraitTagDetIBSCBS
         //vIBS = vIBSUF + vIBSMun
         $vIBSItem = ($std->gIBSUF_vIBSUF ?? 0) + ($std->gIBSMun_vIBSMun ?? 0);
         $this->aVItem[$std->item]['vIBS'] = $vIBSItem;
-        $this->aVItem[$std->item]['vCBS'] = ($std->vCBS ?? 0);
+        $this->aVItem[$std->item]['vCBS'] = ($std->gCBS_vCBS ?? 0);
         //totalizador do IBS e CBS
         if (isset($std->vBC)) {
             $this->stdIBSCBSTot->vBCIBSCBS += $std->vBC ?? 0;

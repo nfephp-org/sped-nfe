@@ -16,6 +16,23 @@ use DOMElement;
 trait TraitCalculations
 {
     /**
+     * Ano da data de emissão (dhEmi) da nota, usado nas regras que dependem do ano
+     * (ex.: IBS, CBS e IS compõem o vItem somente a partir de 2027 - NT 2026.008, RV VB01-10/VB01-20)
+     * Sem a tag ide/dhEmi usa o ano corrente
+     * @return int
+     */
+    protected function getEmissionYear(): int
+    {
+        if (!empty($this->ide)) {
+            $dhEmi = $this->ide->getElementsByTagName('dhEmi')->item(0)->nodeValue ?? '';
+            if (preg_match('/^(\d{4})-/', $dhEmi, $match)) {
+                return (int) $match[1];
+            }
+        }
+        return (int) date('Y');
+    }
+
+    /**
      * Calculates and updates the value of items based on various parameters.
      * Adjusts item values based on the operation type and specific financial attributes.
      * Updates the calculated value for each item in the internal data structure.
@@ -25,10 +42,10 @@ trait TraitCalculations
     protected function calculateTtensValues1()
     {
         $this->stdTot->vNFTotCalculated = 0;
-        $year = date('Y');
+        $year = $this->getEmissionYear();
         foreach ($this->aVItem as $nItem => $data) {
             $value = 0;
-            if (empty($data->tpOp) || $data->tpOp != 2) {
+            if (empty($data['tpOp']) || $data['tpOp'] != 2) {
                 $value += ($data['vProd'] ?? 0)
                     - ($data['vDesc'] ?? 0)
                     + ($data['vICMSST'] ?? 0)
@@ -41,18 +58,18 @@ trait TraitCalculations
                     + ($data['vIPI'] ?? 0)
                     + ($data['vIPIDevol'] ?? 0)
                     + ($data['vServ'] ?? 0);
-                $value -= ($data['indDeduzDeson'] == 1) ? ($data['vDescDeson'] ?? 0) : 0;
-                $value += ($data['indSomaPISST'] == 1) ? ($data['vPISST'] ?? 0) : 0;
-                $value += ($data['indSomaCOFINSST'] == 1) ? ($data['vCOFINSST'] ?? 0) : 0;
+                $value -= (($data['indDeduzDeson'] ?? 0) == 1) ? ($data['vICMSDeson'] ?? 0) : 0;
+                $value += (($data['indSomaPISST'] ?? 0) == 1) ? ($data['vPISST'] ?? 0) : 0;
+                $value += (($data['indSomaCOFINSST'] ?? 0) == 1) ? ($data['vCOFINSST'] ?? 0) : 0;
                 if ($year >= 2027) {
-                    $value = ($data['vIBS'] ?? 0)
+                    $value += ($data['vIBS'] ?? 0)
                         + ($data['vCBS'] ?? 0)
                         + ($data['vIS'] ?? 0)
-                        + ($data['vTotIBSMoniItem'] ?? 0)
-                        + ($data['vTotCBSMoniItem'] ?? 0);
+                        + ($data['vTotIBSMonoItem'] ?? 0)
+                        + ($data['vTotCBSMonoItem'] ?? 0);
                 }
                 $this->aVItem[$nItem]['vItemCalculated'] = $value;
-            } elseif ($data->tpOp == 2) {
+            } elseif ($data['tpOp'] == 2) {
                 //Operação de Faturamento Direto para veículos novos
                 $value += ($data['vProd'] ?? 0)
                     - ($data['vDesc'] ?? 0)
@@ -62,17 +79,17 @@ trait TraitCalculations
                     + ($data['vII'] ?? 0)
                     + ($data['vIPI'] ?? 0)
                     + ($data['vServ'] ?? 0);
-                $value -= ($data['indDeduzDeson'] == 1) ? ($data['vDescDeson'] ?? 0) : 0;
-                $value += ($data['indSomaPISST'] == 1) ? ($data['vPISST'] ?? 0) : 0;
-                $value += ($data['indSomaCOFINSST'] == 1) ? ($data['vCOFINSST'] ?? 0) : 0;
+                $value -= (($data['indDeduzDeson'] ?? 0) == 1) ? ($data['vICMSDeson'] ?? 0) : 0;
+                $value += (($data['indSomaPISST'] ?? 0) == 1) ? ($data['vPISST'] ?? 0) : 0;
+                $value += (($data['indSomaCOFINSST'] ?? 0) == 1) ? ($data['vCOFINSST'] ?? 0) : 0;
                 if ($year >= 2027) {
-                    $value = ($data['vIBS'] ?? 0)
+                    $value += ($data['vIBS'] ?? 0)
                         + ($data['vCBS'] ?? 0)
                         + ($data['vIS'] ?? 0);
                 }
                 $this->aVItem[$nItem]['vItemCalculated'] = $value;
             }
-            if ($data->indTot == 1) {
+            if (($data['indTot'] ?? 0) == 1) {
                 $this->stdTot->vNFTotCalculated += $value;
             }
         }
@@ -84,7 +101,7 @@ trait TraitCalculations
      */
     protected function calculateTtensValues2(DOMElement $det)
     {
-        $year = date('Y');
+        $year = $this->getEmissionYear();
         $item = $det->getAttribute('nItem');
         $indTot = $det->getElementsByTagName("indTot")->item(0)->nodeValue;
         $veicProd = $det->getElementsByTagName("veicProd")->item(0) ?? null;
