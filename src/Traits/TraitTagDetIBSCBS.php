@@ -1310,7 +1310,7 @@ trait TraitTagDetIBSCBS
                 true,
                 "$identificador Percentual do Crédito Presumido (ibs_pCredPres)"
             );
-            if (!empty($std->ibs_vCredPres)) {
+            if (isset($std->ibs_vCredPres)) {
                 $this->dom->addChild(
                     $gibs,
                     "vCredPres",
@@ -1338,7 +1338,7 @@ trait TraitTagDetIBSCBS
                 true,
                 "$identificador Percentual do Crédito Presumido (cbs_pCredPres)"
             );
-            if (!empty($std->cbs_vCredPres)) {
+            if (isset($std->cbs_vCredPres)) {
                 $this->dom->addChild(
                     $gcbs,
                     "vCredPres",
@@ -1375,19 +1375,21 @@ trait TraitTagDetIBSCBS
         $this->stdIBSCBSTot->gTribSN->vCBSSN += ($std->vCBSSN ?? 0);
         $identificador = "UB124 gTribSN Item: $std->item -";
         $tribSN = $this->dom->createElement("gTribSN");
-        $gIBSSN = $this->dom->createElement("gIBSSN");
-        if (!empty($std->pIBSSN) && !empty($std->vIBSSN)) {
+        $pIBSSN = $std->pIBSSN ?? null;
+        $vIBSSN = $std->vIBSSN ?? null;
+        if ($pIBSSN !== null) {
+            $gIBSSN = $this->dom->createElement("gIBSSN");
             $this->dom->addChild(
                 $gIBSSN,
                 "pIBSSN",
-                $this->conditionalNumberFormatting($std->pIBSSN, 4),
+                $this->conditionalNumberFormatting($pIBSSN, 4),
                 true,
                 "$identificador Percentual do IBS do SN (pIBSSN)"
             );
             $this->dom->addChild(
                 $gIBSSN,
                 "vIBSSN",
-                $this->conditionalNumberFormatting($std->vIBSSN),
+                $this->conditionalNumberFormatting($vIBSSN),
                 true,
                 "$identificador Valor do IBS do SN (vIBSSN)"
             );
@@ -1399,14 +1401,14 @@ trait TraitTagDetIBSCBS
             "pCBSSN",
             $this->conditionalNumberFormatting($std->pCBSSN, 4),
             true,
-            "$identificador Percentual do IBS do SN (pIBSSN)"
+            "$identificador Percentual do CBS do SN (pCBSSN)"
         );
         $this->dom->addChild(
             $gCBSSN,
             "vCBSSN",
             $this->conditionalNumberFormatting($std->vCBSSN),
             true,
-            "$identificador Valor do CBS do SN (vIBSSN)"
+            "$identificador Valor do CBS do SN (vCBSSN)"
         );
         $tribSN->appendChild($gCBSSN);
         $this->aGTribSN[$std->item] = $tribSN;

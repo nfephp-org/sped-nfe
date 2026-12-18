@@ -346,21 +346,23 @@ trait TraitTagDet
             true,
             "$identificador Indica se valor do Item (vProd) entra no valor total da NF-e (indTot)"
         );
-        $this->dom->addChild(
-            $prod,
-            "indBemMovelUsado",
-            !empty($std->indBemMovelUsado) ? (string) $std->indBemMovelUsado : null,
-            false,
-            "$identificador Indicador de fornecimento de bem móvel usado (indBemMovelUsado)"
-        );
-        //PL_010h
-        $this->dom->addChild(
-            $prod,
-            "cAtivSN",
-            $std->cAtivSN,
-            false,
-            "$identificador Código de atividade do Simples Nacional (cAtivSN)"
-        );
+        if ($this->schema > 9) {
+            $this->dom->addChild(
+                $prod,
+                "indBemMovelUsado",
+                !empty($std->indBemMovelUsado) ? (string) $std->indBemMovelUsado : null,
+                false,
+                "$identificador Indicador de fornecimento de bem móvel usado (indBemMovelUsado)"
+            );
+            //PL_010h
+            $this->dom->addChild(
+                $prod,
+                "cAtivSN",
+                $std->cAtivSN,
+                false,
+                "$identificador Código de atividade do Simples Nacional (cAtivSN)"
+            );
+        }
         $this->dom->addChild(
             $prod,
             "xPed",
