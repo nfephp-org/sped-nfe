@@ -226,7 +226,7 @@ trait TraitCalculations
             $vitem =
                 $vProd
                 - $vDesc
-                - $vICMSDeson
+                - $vICMSDeson  //se indDeduzDeson = 1
                 + $vICMSST
                 + $vICMSMonoReten
                 + $vFCPST
@@ -237,12 +237,14 @@ trait TraitCalculations
                 + $vIPI
                 + $vIPIDevol
                 + $vServ  //não reconheço esse campo no xml
-                + $vPISST
-                + $vCOFINSST;
+                + $vPISST //vPIS se indSomaPISST = 1
+                + $vCOFINSST; //vCOFINS se indSomaCOFINSST = 1
             if ($year >= 2027) {
                 $vitem += $vIBS
                     + $vCBS
-                    + $vIS;
+                    + $vIS
+                    + $vTotIBSMonoItem
+                    + $vTotCBSMonoItem;
             }
         } else {
             //venda de veiculos novos
