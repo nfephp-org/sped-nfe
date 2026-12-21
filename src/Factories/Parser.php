@@ -222,7 +222,7 @@ class Parser
         $std = new stdClass();
         for ($i = 1; $i < $len; $i++) {
             $name = $sfls[$i];
-            $data = $dfls[$i];
+            $data = $dfls[$i] ?? '';
             if (! empty($name) && $data !== '') {
                 $std->$name = $data;
             }
@@ -1437,12 +1437,25 @@ class Parser
     }
 
     /**
-     * Create tag IBSCBS UB12|CST|cClassTrib|indDoacao|vBC|gIBSUF_pIBSUF|gIBSUF_pDif|gIBSUF_vDif|gIBSUF_vDevTrib|gIBSUF_pRedAliq|gIBSUF_pAliqEfet|gIBSUF_vIBSUF|gIBSMun_pIBSMun|gIBSMun_pDif|gIBSMun_vDif|gIBSMun_vDevTrib|gIBSMun_pRedAliq|gIBSMun_pAliqEfet|gIBSMun_vIBSMun|gCBS_pCBS|gCBS_pDif|gCBS_vDif|gCBS_vDevTrib|gCBS_pRedAliq|gCBS_pAliqEfet|gCBS_vCBS|vIBS|gIBSUF_pDevTrib|gIBSMun_pDevTrib|gCBS_pDevTrib|
+     * Create tag IBSCBS UB12|CST|cClassTrib|indDoacao|vBC|gIBSUF_pIBSUF|gIBSUF_pDif|gIBSUF_vDif|gIBSUF_vDevTrib|gIBSUF_pRedAliq|gIBSUF_pAliqEfet|gIBSUF_vIBSUF|gIBSMun_pIBSMun|gIBSMun_pDif|gIBSMun_vDif|gIBSMun_vDevTrib|gIBSMun_pRedAliq|gIBSMun_pAliqEfet|gIBSMun_vIBSMun|gCBS_pCBS|gCBS_pDif|gCBS_vDif|gCBS_vDevTrib|gCBS_pRedAliq|gCBS_pAliqEfet|gCBS_vCBS|vIBS|gIBSUF_pDevTrib|gIBSMun_pDevTrib|gCBS_pDevTrib|gRedBC_vRedBCIBS|gRedBC_vRedBCCBS|
+     *
+     * gRedBC (UB16a) e o grupo de reducao de base IBS/CBS (vRedBCIBS/vRedBCCBS); no TXT
+     * LOCAL_V13 ele e achatado em campos do UB12, como os demais sub-grupos de IBSCBS.
      */
     protected function ub12Entity(stdClass $std): void
     {
         $std->item = $this->item;
         $this->make->tagIBSCBS($std);
+    }
+
+    /**
+     * Grupo de tributacao do Simples Nacional IBS/CBS (gTribSN / UB124)
+     * UB124|pIBSSN|vIBSSN|pCBSSN|vCBSSN|
+     */
+    protected function ub124Entity(stdClass $std): void
+    {
+        $std->item = $this->item;
+        $this->make->taggTribSN($std);
     }
 
     /**
