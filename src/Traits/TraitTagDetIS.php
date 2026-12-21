@@ -41,6 +41,11 @@ trait TraitTagDetIS
         //totalizador
         $this->flagIS = true;
         $this->stdIStot->vIS += (float) ($std->vIS ?? 0);
+        //dados para calculo do vItem
+        if (empty($this->aVItem[$std->item])) {
+            $this->aVItem[$std->item] = $this->aVItemStruct;
+        }
+        $this->aVItem[$std->item]['vIS'] = ($std->vIS ?? 0);
         $is = $this->dom->createElement("IS");
         $this->dom->addChild(
             $is,
