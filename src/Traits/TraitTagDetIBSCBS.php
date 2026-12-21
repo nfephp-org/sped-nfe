@@ -159,7 +159,7 @@ trait TraitTagDetIBSCBS
                 true,
                 "$identificador Base de cálculo do IBS e CBS (vBC)"
             );
-            if (isset($std->gRedBC_vRedBCIBS) || isset($std->gRedBC_vRedBCIBS)) {
+            if (isset($std->gRedBC_vRedBCIBS) || isset($std->gRedBC_vRedBCCBS)) {
                 $identificador = "UB16a <IBSCBS/gIBSCBS/gRedCB> -";
                 $gRed = $this->dom->createElement("gRedBC");
                 $this->dom->addChild(
